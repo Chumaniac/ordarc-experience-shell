@@ -81,4 +81,4 @@ jobs:
         run: |
           set -euo pipefail
           if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then echo 'Existing releases are immutable' >&2; exit 1; fi
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --latest=false --title "Ordarc · 本机文字记录 $GITHUB_REF_NAME" --notes '阅读示例→编辑→本机保存与版本对照→JSON/Markdown导出及可取消导入。解压后用python3 -m http.server打开index.html。仅文字记录，无账号、计算引擎、交易或模型连接；保留原桌面Latest。附准确源码身份、校验和与构建来源证明。' release/*
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --latest=false --title "Ordarc · 试用页 $GITHUB_REF_NAME" --notes '写阅读和研习记录的试用页：记录保存在本机，可以回看旧版本，导出 JSON 或 Markdown。解压后用 python3 -m http.server 打开 index.html。附源码身份、校验和与构建来源证明。' release/*
