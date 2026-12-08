@@ -3,15 +3,15 @@
   "product": "Ordarc experience shell",
   "scope": "presentation-only",
   "license": "MIT",
-  "sourceCommit": "92f223b6cecadccf0abe8535b1fb5faa6c307f83",
+  "sourceCommit": "2c32f9828df42d5ad2f2a9d173bdbf1f9ce35b59",
   "includesWorkingTreeChanges": false,
   "manifestSelfExcluded": true,
-  "sourceTreeSha256": "092f3a474115f414f6c9cec54951962b8db073f7cdaf82eadacfeb4b4f30a41e",
+  "sourceTreeSha256": "f311b29628baaaa354fc7c3db471f3d0f3ddf1bc9a2f55e02e00cd677ef20b34",
   "files": [
     {
       "path": ".github/workflows/check.yml",
-      "bytes": 623,
-      "sha256": "58fc093c627b61e14255931812b8f765fd0586cb5664529e4bf01366254039ad"
+      "bytes": 655,
+      "sha256": "d1c51d9e3789a3af184f40c34ca1d39bcd77bfee230d7ffd4b2e063f8c1121a0"
     },
     {
       "path": ".github/workflows/pages.yml",
@@ -35,23 +35,23 @@
     },
     {
       "path": "README.md",
-      "bytes": 3944,
-      "sha256": "de2e9ef8b07e6fd42efaa64e97b302391e026bf61364adde0d2e7b8e8d310dbf"
+      "bytes": 4107,
+      "sha256": "a9d02e594541c3818d4f1446012c05be8a01b725d1203683f0e43a32819f7561"
     },
     {
       "path": "demo-summary.ts",
-      "bytes": 1316,
-      "sha256": "32db94ca2d906e355aad2a98bcdbd2bc0f5f79c0b01398fabc8fbb59d2c94498"
+      "bytes": 1414,
+      "sha256": "10738b236c554eff729bab52e9653ca75f26bbabfbbf95a50f865587b93b6da9"
     },
     {
       "path": "demo.css",
-      "bytes": 14275,
-      "sha256": "96e8e4024c124de9dfc9a1cc19fc375c8ae172455b0ccce60909ad35c809f7ac"
+      "bytes": 17364,
+      "sha256": "3a0d62980ec1e8b6feb1416b46d363b32ba11e5b2542299e31b325e5c88b1dc3"
     },
     {
       "path": "demo.tsx",
-      "bytes": 21263,
-      "sha256": "9d7147ade97174d98e20dd2e4c8e749388c9ddf60c5fb2f164271f5ee2fe47ab"
+      "bytes": 23651,
+      "sha256": "16457e02fd3e0052e8f887546f0ed0db71ef7afad80675a19dd9d5c6c8b0897f"
     },
     {
       "path": "desktop/BackendRuntime.swift",
@@ -125,8 +125,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 474,
-      "sha256": "9d7af6ba99baeaf88ebf6af661216f8eeb86b9420d4efcde9c7d512f9f854c1d"
+      "bytes": 521,
+      "sha256": "b86ba7a463df7d94ae970276721da686f676a4b901b82066482b8d079cd3cc3c"
     },
     {
       "path": "package-lock.json",
@@ -135,18 +135,23 @@
     },
     {
       "path": "package.json",
-      "bytes": 1274,
-      "sha256": "65845abc19e3b6641f57cb0875601d61e7a011ddcc8a119e2499a96f9c05e276"
+      "bytes": 1323,
+      "sha256": "13e86a2155f7b52397abe07aec11f435d5a4841e0e354c04fd3a582cd3ea996a"
     },
     {
       "path": "scripts/provenance.mjs",
-      "bytes": 4588,
-      "sha256": "29d6817e1c8d70b7b2ec907f1ad5ba63c676e3744ce623450b9c1107c20f04ce"
+      "bytes": 4613,
+      "sha256": "09062811691e29bd387b9522fb8e8a8560c30bd60aa46aaf565b9eaeb8431d9b"
     },
     {
       "path": "scripts/test-summary.mjs",
-      "bytes": 832,
-      "sha256": "64f44d1b694e378f4f1bafbb5d498ee934e8b003cea0a3a55b52c684d91e6f61"
+      "bytes": 3689,
+      "sha256": "08818bff882570d00594a9f839335a9b6467132b6821ff75c99377f5b8de8421"
+    },
+    {
+      "path": "scripts/test-theme.mjs",
+      "bytes": 1826,
+      "sha256": "c44e534db8d7646f607d07b6592b6b4f9d899c0605c98de47e88fe3434e4c1f8"
     },
     {
       "path": "scripts/verify-consumer.mjs",
