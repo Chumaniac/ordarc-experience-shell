@@ -68,7 +68,7 @@ function read(): { items: Note[]; error: string } {
     return {
       items: [],
       error:
-        "本机记录无法读取。原数据已保留，当前禁止覆盖保存。请先导出记录并检查工作区存储。",
+        "本机记录无法读取。原数据已保留，当前禁止覆盖保存。请先导出记录并检查本机存储。",
     };
   }
 }
@@ -152,10 +152,6 @@ function Demo() {
     setDirty(true);
     requestAnimationFrame(() => document.getElementById('record-title')?.focus());
   }
-  function showInspector() {
-    setInspectorExpanded(true);
-    requestAnimationFrame(() => { const heading = document.getElementById('note-summary-heading'); heading?.focus(); heading?.scrollIntoView({ block: 'center' }); });
-  }
   const open = (n: Note) => {
     if (canLeave()) {
       setDraft(structuredClone(n));
@@ -197,7 +193,7 @@ function Demo() {
       persist([n, ...items.filter((x) => x.id !== n.id)]);
       setDraft(n);
       setDirty(false);
-      setMessage("已保存到当前工作区。");
+      setMessage("已保存。");
     } catch (e) {
       setMessage(
         e instanceof Error ? e.message : "保存失败，可先导出当前草稿。",
@@ -252,7 +248,7 @@ function Demo() {
       <div className="workspace-shell">
           <aside id="records" className="notes-list app-sidebar" aria-label="本机记录">
             <a className="app-brand" href="#content"><img src={brandMark} width="32" height="32" alt="" /><strong>Ordarc</strong></a>
-            <p className="sidebar-label">工作区</p>
+            <p className="sidebar-label">记录</p>
             <div className="actions sidebar-actions">
               <button
                 onClick={() => {
@@ -301,14 +297,13 @@ function Demo() {
             ) : null}
             </div>
             </div>
-            <div className="sidebar-bottom"><a href="#help">使用说明</a><span>仅保存在当前工作区</span></div>
+            <div className="sidebar-bottom"><a href="#help">使用说明</a></div>
           </aside>
         <div className="workspace-main">
-          <header className="workspace-bar"><span>个人记录</span><span className="workspace-status"><i aria-hidden="true" />本机工作区</span></header>
+          <header className="workspace-bar"><span>个人记录</span></header>
           <main id="content" tabIndex={-1}>
 
-          <section className="note-purpose" aria-label="Ordarc 文字体验用途"><p><strong>把资料、观察和下一步留在同一份记录里。</strong>适合阅读、研习或回看一个具体问题。准备一段文字，得到本机记录、按标题分组的摘要和可对照的旧版本；无需账号，内容不上传。</p><p>这是 Ordarc 的文字整理体验。正式工作台另有命盘、问事与专业研习；此页不排盘、不推断，也不调用模型。</p></section>
-          <details className="note-start-guide"><summary>第一次记录：从一份阅读示例开始</summary><ol><li><strong>先看一份完整输入</strong><p>示例把“材料、观察、下一步”分别写成段落。换成自己的内容前，可先看看它们怎样进入摘要。</p><button type="button" onClick={loadExample}>从阅读记录示例开始</button></li><li><strong>修改并保存</strong><p>填写标题与正文，再保存到当前浏览器。后续修改正文再保存，会保留被替换的版本。</p><button type="button" disabled={!dirty || !!initial.error} onClick={() => { save(); requestAnimationFrame(() => document.getElementById('note-status')?.focus()); }}>保存当前草稿</button></li><li><strong>回看依据或导出</strong><p>展开摘要、预览与旧版本。换设备或清理浏览器数据前，用 JSON 或 Markdown 带走自己的副本。</p><button type="button" onClick={showInspector}>查看摘要与旧版本</button></li></ol></details>
+          <section className="note-purpose" aria-label="页面用途"><p>写下一份阅读或研习记录：标题、栏目和正文。保存后可以搜索、回看旧版本，并导出备份。</p><p>记录只保存在本机，不需要账号，也不会上传。这里只整理文字，命盘和问事在 Ordarc 正式工作台。</p></section>
           <div className="note-desk"><section className="note-editor" aria-label="编辑记录">
             <div className="editor-heading">
               <h1 id="record-title" tabIndex={-1}>{draft.title || "新记录"}</h1>
@@ -428,7 +423,7 @@ function Demo() {
             </section><div className="inspector-wrap"><button className="inspector-toggle" aria-label="摘要、预览与旧版本" aria-expanded={inspectorExpanded} aria-controls="note-inspector" type="button" onClick={() => setInspectorExpanded(!inspectorExpanded)}>摘要、预览与旧版本</button><aside id="note-inspector" className="note-inspector" hidden={compact && !inspectorExpanded} aria-label="记录依据与版本"><section className="structured-note" aria-label="结构化记录">
               <h3 id="note-summary-heading" tabIndex={-1}>记录摘要</h3>
               <p className="muted">
-                按正文中的“材料、观察、下一步”分组，编辑正文后同步更新。
+                正文里以「材料：」「观察：」「下一步：」开头的内容会归到这里。
               </p>
               <div className="note-summary-grid">
                 {(
@@ -448,7 +443,7 @@ function Demo() {
                       </ul>
                     ) : (
                       <p className="muted">
-                        尚未填写。可在正文中加入对应标题。
+                        未填写
                       </p>
                     )}
                   </article>
@@ -470,7 +465,7 @@ function Demo() {
               </article>
             </details>
             <details>
-              <summary>已保存的旧版本（最近10次正文修改）</summary>
+              <summary>旧版本（保留最近 10 次）</summary>
               {draft.versions.length ? (
                 draft.versions.map((r, i) => (
                   <div className="revision" key={i}>
@@ -497,7 +492,7 @@ function Demo() {
         <section id="help" className="help">
           <h2>使用说明</h2>
           <p>
-            内容不上传。记录保存在当前应用或浏览器的工作区；换入口前请导出。导入先载入草稿，检查后再保存。此处整理文字记录，不执行排盘或推断。
+            换浏览器或设备前先导出 JSON。导入的记录先作为草稿打开，检查后再保存。
           </p>
         </section>
           </main>
