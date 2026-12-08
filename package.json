@@ -28,7 +28,8 @@
     "test:consumer": "node scripts/verify-consumer.mjs",
     "source:write": "node scripts/provenance.mjs source-write",
     "source:verify": "node scripts/provenance.mjs source-verify",
-    "test:summary": "node scripts/test-summary.mjs"
+    "test:summary": "node scripts/test-summary.mjs",
+    "test:theme": "node scripts/test-theme.mjs"
   },
   "peerDependencies": {
     "react": "^18.3.1"
