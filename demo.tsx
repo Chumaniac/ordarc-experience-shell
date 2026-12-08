@@ -1,5 +1,5 @@
 import { ProductBoundary } from "./src/index";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./src/styles.css";
 import "./demo.css";
@@ -16,6 +16,10 @@ type Note = {
 const key = "ordarc.notes.v1";
 // One note may contain 11 × 20,000 UTF-16 units, plus its summary and JSON escapes.
 const maxImportBytes = 2 * 1024 * 1024;
+const storageLimit = 5_000_000;
+const noteLimit = 50;
+// Three UTF-8 bytes per UTF-16 unit covers the largest valid local backup.
+const maxBackupBytes = 3 * storageLimit;
 // randomUUID exists only in secure contexts. An unpacked copy served from a LAN address
 // still has getRandomValues, so a note can always be created.
 function newId(): string {
@@ -92,16 +96,38 @@ function valid(v: unknown): v is Note {
     )
   );
 }
+function copyRecord(n: Note): Note {
+  return {id:n.id, title:n.title, kind:n.kind, notes:n.notes,
+    at:new Date(n.at).toISOString(),
+    versions:n.versions.map(v=>({notes:v.notes, at:new Date(v.at).toISOString()}))};
+}
+function sameRecord(a: Note, b: Note): boolean {
+  return a.title === b.title && a.kind === b.kind && a.notes === b.notes &&
+    Date.parse(a.at) === Date.parse(b.at) && a.versions.length === b.versions.length &&
+    a.versions.every((v, i) => v.notes === b.versions[i].notes && Date.parse(v.at) === Date.parse(b.versions[i].at));
+}
+function planRestore(incoming: Note[], existing: Note[]) {
+  const ids = new Set(existing.map(note=>note.id)), titles = new Set(existing.map(note=>note.title));
+  const add: Note[] = [];
+  let skipped = 0, conflicting = 0, sameTitle = 0;
+  for (const record of incoming) {
+    if (existing.some(note=>sameRecord(note, record))) { skipped++; continue; }
+    if (ids.has(record.id)) conflicting++;
+    if (titles.has(record.title)) sameTitle++;
+    add.push(record);
+  }
+  return {add, skipped, conflicting, sameTitle};
+}
 function read(): { items: Note[]; error: string } {
   try {
     const raw = localStorage.getItem(key);
     if (raw === null) return { items: [], error: "" };
-    if (raw.length > 5000000) throw Error();
+    if (raw.length > storageLimit) throw Error();
     const d = JSON.parse(raw);
     if (
       d.version !== 1 ||
       !Array.isArray(d.items) ||
-      d.items.length > 50 ||
+      d.items.length > noteLimit ||
       !d.items.every(valid) ||
       new Set(d.items.map((n: Note) => n.id)).size !== d.items.length
     )
@@ -168,12 +194,15 @@ function Demo() {
   }, [dirty]);
   const importGeneration = useRef(0);
   const [importing, setImporting] = useState(false);
+  const [backup, setBackup] = useState<Note[] | null>(null);
+  const restorePlan = useMemo(()=>backup && planRestore(backup,items),[backup,items]);
   const importPending = useRef(false);
   useEffect(() => () => { importGeneration.current++; }, []);
   function cancelImport() {
     importGeneration.current++;
     importPending.current = false;
     setImporting(false);
+    setBackup(null);
     setMessage("已取消导入，当前记录保持不变。");
   }
   function setDraft(next: Note) {
@@ -212,7 +241,7 @@ function Demo() {
     if (JSON.stringify(current.items) !== JSON.stringify(items))
       throw Error("记录已在其他页面更改。请先导出当前草稿，再刷新页面。");
     const data = JSON.stringify({ version: 1, items: next });
-    if (data.length > 5000000)
+    if (data.length > storageLimit)
       throw Error("记录存储已达上限，请先导出并整理旧版本。");
     localStorage.setItem(key, data);
     setItems(next);
@@ -221,7 +250,7 @@ function Demo() {
     try {
       if (!draft.title.trim() || !draft.notes.trim())
         throw Error("请填写标题和正文。");
-      if (items.length >= 50 && !items.some((n) => n.id === draft.id))
+      if (items.length >= noteLimit && !items.some((n) => n.id === draft.id))
         throw Error("已保存50条，请先导出并整理记录。");
       const prev = items.find((n) => n.id === draft.id);
       const versions =
@@ -259,21 +288,32 @@ function Demo() {
     const generation = ++importGeneration.current;
     importPending.current = true;
     setImporting(true);
+    setBackup(null);
     setMessage("正在读取导入文件；尚未替换当前记录。可取消或继续编辑。");
     let timer: ReturnType<typeof setTimeout> | undefined;
     try {
-      if (file.size > maxImportBytes) throw Error("请选择不超过 2 MiB 的记录文件。");
-      const text = await Promise.race([file.text(), new Promise<never>((_, reject) => {
+      if (file.size > maxBackupBytes) throw Error("备份文件超过可读取的容量上限。");
+      const bytes = await Promise.race([file.arrayBuffer(), new Promise<never>((_, reject) => {
         timer = setTimeout(() => reject(Error("读取文件超时，当前记录保持不变。请重选本机文件。")), 10000);
       })]);
       if (generation !== importGeneration.current) return;
-      const d = JSON.parse(text);
-      if (d.version !== 1 || !valid(d.note))
+      const d = JSON.parse(new TextDecoder("utf-8", {fatal:true}).decode(bytes));
+      if (!d || d.version !== 1) throw Error("记录文件格式不正确。");
+      if (Object.hasOwn(d, "items")) {
+        const incoming = d.items;
+        if (Object.hasOwn(d, "note") || !Array.isArray(incoming) || incoming.length > noteLimit ||
+          !incoming.every((n: unknown) => valid(n) && n.id.length > 0) ||
+          new Set(incoming.map((n: Note) => n.id)).size !== incoming.length) {
+          throw Error("备份包含不完整的记录或重复编号，当前记录保持不变。");
+        }
+        setBackup(incoming.map(copyRecord));
+        setMessage("已读取备份。核对预览后，再确认恢复。");
+        return;
+      }
+      if (file.size > maxImportBytes || !valid(d.note))
         throw Error("记录文件格式不正确。");
       if (canLeave()) {
-        const n: Note = d.note;
-        setDraft({id: newId(), title: n.title, kind: n.kind, notes: n.notes,
-          at: new Date(n.at).toISOString(), versions: n.versions.map(v => ({notes:v.notes, at:new Date(v.at).toISOString()}))});
+        setDraft({...copyRecord(d.note), id:newId()});
         setDirty(true);
         setMessage("已载入导入草稿，检查后保存。");
       } else { setMessage("已保留当前草稿，未导入文件。"); }
@@ -282,6 +322,32 @@ function Demo() {
     } finally {
       clearTimeout(timer);
       if (generation === importGeneration.current) { importPending.current = false; setImporting(false); }
+    }
+  }
+  function exportBackup() {
+    const latest = read();
+    if (latest.error) { setMessage(latest.error); return; }
+    download(JSON.stringify({version:1, items:latest.items}), "ordarc-backup.json", "application/json");
+    setMessage("已导出全部已保存记录和旧版本。当前未保存的草稿请单独导出。");
+  }
+  function restoreBackup() {
+    if (!restorePlan?.add.length) return;
+    try {
+      if (items.length + restorePlan.add.length > noteLimit) throw Error("恢复后会超过 50 条记录，请先把现有记录备份并整理容量。");
+      const ids = new Set(items.map(note=>note.id));
+      const reserved = new Set([...ids,...restorePlan.add.map(note=>note.id)]);
+      const restored = restorePlan.add.map(note=>{
+        if (!ids.has(note.id)) return note;
+        let id = newId();
+        while (reserved.has(id)) id = newId();
+        reserved.add(id);
+        return {...note,id};
+      });
+      persist([...restored,...items]);
+      setBackup(null);
+      setMessage(`已恢复 ${restored.length} 条记录及其旧版本，原有记录和当前草稿保持不变。`);
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "无法恢复记录，原有内容保持不变。");
     }
   }
   return (
@@ -433,7 +499,7 @@ function Demo() {
                 导出 Markdown
               </button>
               <label className="import-button">
-                导入记录
+                导入记录或备份
                 <input
                   type="file"
                   accept=".json,application/json"
@@ -445,6 +511,7 @@ function Demo() {
                   }}
                 />
               </label>
+              <button type="button" onClick={exportBackup} disabled={!!initial.error}>导出全部备份</button>
               {importing ? <button type="button" onClick={cancelImport}>取消导入</button> : null}
               {items.some((n) => n.id === draft.id) ? (
                 <button
@@ -465,6 +532,21 @@ function Demo() {
                 </button>
               ) : null}
             </div>
+            {restorePlan && <section className="backup-preview" aria-labelledby="restore-title">
+              <h3 id="restore-title">恢复预览</h3>
+              <p>新增 {restorePlan.add.length} 条 · 已有相同记录 {restorePlan.skipped} 条 · 编号冲突 {restorePlan.conflicting} 条</p>
+              {restorePlan.sameTitle > 0 && <p>有 {restorePlan.sameTitle} 条同标题记录，恢复后会并存。</p>}
+              {restorePlan.add.length > 0 && <ul>{restorePlan.add.slice(0, 8).map(note=>
+                <li key={note.id}>{note.kind} · {note.title || "未命名"} · {note.versions.length} 个旧版本</li>
+              )}</ul>}
+              {restorePlan.add.length > 8 && <p>预览显示前 8 条。</p>}
+              {items.length + restorePlan.add.length > noteLimit && <p>恢复后将超过 50 条记录。请先备份并整理容量。</p>}
+              <div className="actions">
+                <button type="button" className="primary" onClick={restoreBackup}
+                  disabled={!!initial.error || !restorePlan.add.length || items.length + restorePlan.add.length > noteLimit}>确认恢复</button>
+                <button type="button" onClick={cancelImport}>取消恢复</button>
+              </div>
+            </section>}
             <p id="note-status" tabIndex={-1} role="status" aria-busy={importing}>{message}</p>
             </section><div className="inspector-wrap"><button className="inspector-toggle" aria-label="摘要、预览与旧版本" aria-expanded={inspectorExpanded} aria-controls="note-inspector" type="button" onClick={() => setInspectorExpanded(!inspectorExpanded)}>摘要、预览与旧版本</button><aside id="note-inspector" className="note-inspector" hidden={compact && !inspectorExpanded} aria-label="记录依据与版本"><section className="structured-note" aria-label="结构化记录">
               <h3 id="note-summary-heading" tabIndex={-1}>记录摘要</h3>
