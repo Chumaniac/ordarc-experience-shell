@@ -109,14 +109,13 @@ function sameRecord(a: Note, b: Note): boolean {
 function planRestore(incoming: Note[], existing: Note[]) {
   const ids = new Set(existing.map(note=>note.id)), titles = new Set(existing.map(note=>note.title));
   const add: Note[] = [];
-  let skipped = 0, conflicting = 0, sameTitle = 0;
+  let skipped = 0, keepBoth = false;
   for (const record of incoming) {
     if (existing.some(note=>sameRecord(note, record))) { skipped++; continue; }
-    if (ids.has(record.id)) conflicting++;
-    if (titles.has(record.title)) sameTitle++;
+    if (ids.has(record.id) || titles.has(record.title)) keepBoth = true;
     add.push(record);
   }
-  return {add, skipped, conflicting, sameTitle};
+  return {add, skipped, keepBoth};
 }
 function read(): { items: Note[]; error: string } {
   try {
@@ -196,6 +195,9 @@ function Demo() {
   const [importing, setImporting] = useState(false);
   const [backup, setBackup] = useState<Note[] | null>(null);
   const restorePlan = useMemo(()=>backup && planRestore(backup,items),[backup,items]);
+  useEffect(() => {
+    if (backup) document.getElementById("restore-title")?.focus();
+  }, [backup]);
   const importPending = useRef(false);
   useEffect(() => () => { importGeneration.current++; }, []);
   function cancelImport() {
@@ -203,11 +205,12 @@ function Demo() {
     importPending.current = false;
     setImporting(false);
     setBackup(null);
-    setMessage("已取消导入，当前记录保持不变。");
+    setMessage("");
+    requestAnimationFrame(() => document.getElementById("record-import")?.focus());
   }
   function setDraft(next: Note) {
     importGeneration.current++;
-    if (importPending.current) setMessage("当前内容已更新，已停止等待导入。");
+    if (importPending.current) setMessage("导入已取消。");
     importPending.current = false;
     setImporting(false);
     commitDraft(next);
@@ -289,12 +292,12 @@ function Demo() {
     importPending.current = true;
     setImporting(true);
     setBackup(null);
-    setMessage("正在读取导入文件；尚未替换当前记录。可取消或继续编辑。");
+    setMessage("正在读取文件…");
     let timer: ReturnType<typeof setTimeout> | undefined;
     try {
       if (file.size > maxBackupBytes) throw Error("备份文件超过可读取的容量上限。");
       const bytes = await Promise.race([file.arrayBuffer(), new Promise<never>((_, reject) => {
-        timer = setTimeout(() => reject(Error("读取文件超时，当前记录保持不变。请重选本机文件。")), 10000);
+        timer = setTimeout(() => reject(Error("读取超时，请重选文件。")), 10000);
       })]);
       if (generation !== importGeneration.current) return;
       const d = JSON.parse(new TextDecoder("utf-8", {fatal:true}).decode(bytes));
@@ -304,10 +307,10 @@ function Demo() {
         if (Object.hasOwn(d, "note") || !Array.isArray(incoming) || incoming.length > noteLimit ||
           !incoming.every((n: unknown) => valid(n) && n.id.length > 0) ||
           new Set(incoming.map((n: Note) => n.id)).size !== incoming.length) {
-          throw Error("备份包含不完整的记录或重复编号，当前记录保持不变。");
+          throw Error("备份有重复或不完整的记录，请另选备份文件。");
         }
         setBackup(incoming.map(copyRecord));
-        setMessage("已读取备份。核对预览后，再确认恢复。");
+        setMessage("");
         return;
       }
       if (file.size > maxImportBytes || !valid(d.note))
@@ -315,10 +318,13 @@ function Demo() {
       if (canLeave()) {
         setDraft({...copyRecord(d.note), id:newId()});
         setDirty(true);
-        setMessage("已载入导入草稿，检查后保存。");
-      } else { setMessage("已保留当前草稿，未导入文件。"); }
+        setMessage("检查记录后保存。");
+      } else { setMessage(""); }
     } catch (e) {
-      if (generation === importGeneration.current) setMessage(e instanceof SyntaxError ? "文件不是有效的 JSON 记录，请重新导出或选择其他文件；当前记录保持不变。" : e instanceof Error ? e.message : "导入失败，请重选文件；当前记录保持不变。");
+      if (generation === importGeneration.current)
+        setMessage(e instanceof SyntaxError || e instanceof TypeError
+          ? "无法读取记录，请选择从 Ordarc 导出的 JSON 文件。"
+          : e instanceof Error ? e.message : "导入失败，请重选文件。");
     } finally {
       clearTimeout(timer);
       if (generation === importGeneration.current) { importPending.current = false; setImporting(false); }
@@ -328,12 +334,12 @@ function Demo() {
     const latest = read();
     if (latest.error) { setMessage(latest.error); return; }
     download(JSON.stringify({version:1, items:latest.items}), "ordarc-backup.json", "application/json");
-    setMessage("已导出全部已保存记录和旧版本。当前未保存的草稿请单独导出。");
+    setMessage(dirty ? "备份不含当前草稿，可单独导出 JSON。" : "");
   }
   function restoreBackup() {
     if (!restorePlan?.add.length) return;
     try {
-      if (items.length + restorePlan.add.length > noteLimit) throw Error("恢复后会超过 50 条记录，请先把现有记录备份并整理容量。");
+      if (items.length + restorePlan.add.length > noteLimit) throw Error("最多保存 50 条。请先备份并整理现有记录。");
       const ids = new Set(items.map(note=>note.id));
       const reserved = new Set([...ids,...restorePlan.add.map(note=>note.id)]);
       const restored = restorePlan.add.map(note=>{
@@ -345,9 +351,10 @@ function Demo() {
       });
       persist([...restored,...items]);
       setBackup(null);
-      setMessage(`已恢复 ${restored.length} 条记录及其旧版本，原有记录和当前草稿保持不变。`);
+      setMessage(`已恢复 ${restored.length} 条记录。`);
+      requestAnimationFrame(() => document.getElementById("note-status")?.focus());
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "无法恢复记录，原有内容保持不变。");
+      setMessage(error instanceof Error ? error.message : "恢复失败，请重试。");
     }
   }
   return (
@@ -499,8 +506,9 @@ function Demo() {
                 导出 Markdown
               </button>
               <label className="import-button">
-                导入记录或备份
+                导入记录
                 <input
+                  id="record-import"
                   type="file"
                   accept=".json,application/json"
                   disabled={importing}
@@ -511,7 +519,7 @@ function Demo() {
                   }}
                 />
               </label>
-              <button type="button" onClick={exportBackup} disabled={!!initial.error}>导出全部备份</button>
+              <button type="button" onClick={exportBackup} disabled={!!initial.error}>备份全部记录</button>
               {importing ? <button type="button" onClick={cancelImport}>取消导入</button> : null}
               {items.some((n) => n.id === draft.id) ? (
                 <button
@@ -533,18 +541,18 @@ function Demo() {
               ) : null}
             </div>
             {restorePlan && <section className="backup-preview" aria-labelledby="restore-title">
-              <h3 id="restore-title">恢复预览</h3>
-              <p>新增 {restorePlan.add.length} 条 · 已有相同记录 {restorePlan.skipped} 条 · 编号冲突 {restorePlan.conflicting} 条</p>
-              {restorePlan.sameTitle > 0 && <p>有 {restorePlan.sameTitle} 条同标题记录，恢复后会并存。</p>}
+              <h3 id="restore-title" tabIndex={-1}>恢复备份</h3>
+              <p>{restorePlan.add.length > 0 ? `${restorePlan.add.length} 条待恢复` : "没有待恢复的记录"}{restorePlan.skipped > 0 && `，跳过 ${restorePlan.skipped} 条相同记录`}。</p>
+              {restorePlan.keepBoth && <p>有记录与现有内容冲突，两份都会保留。</p>}
               {restorePlan.add.length > 0 && <ul>{restorePlan.add.slice(0, 8).map(note=>
-                <li key={note.id}>{note.kind} · {note.title || "未命名"} · {note.versions.length} 个旧版本</li>
+                <li key={note.id}>{note.kind} · {note.title || "未命名"}{note.versions.length > 0 && ` · ${note.versions.length} 个历史版本`}</li>
               )}</ul>}
-              {restorePlan.add.length > 8 && <p>预览显示前 8 条。</p>}
-              {items.length + restorePlan.add.length > noteLimit && <p>恢复后将超过 50 条记录。请先备份并整理容量。</p>}
+              {restorePlan.add.length > 8 && <p>另有 {restorePlan.add.length - 8} 条。</p>}
+              {items.length + restorePlan.add.length > noteLimit && <p>最多保存 50 条。请先备份并整理现有记录。</p>}
               <div className="actions">
                 <button type="button" className="primary" onClick={restoreBackup}
-                  disabled={!!initial.error || !restorePlan.add.length || items.length + restorePlan.add.length > noteLimit}>确认恢复</button>
-                <button type="button" onClick={cancelImport}>取消恢复</button>
+                  disabled={!!initial.error || !restorePlan.add.length || items.length + restorePlan.add.length > noteLimit}>恢复{restorePlan.add.length > 0 && ` ${restorePlan.add.length} 条`}</button>
+                <button type="button" onClick={cancelImport}>取消</button>
               </div>
             </section>}
             <p id="note-status" tabIndex={-1} role="status" aria-busy={importing}>{message}</p>

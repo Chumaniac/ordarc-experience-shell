@@ -3,10 +3,10 @@
   "product": "Ordarc experience shell",
   "scope": "presentation-only",
   "license": "MIT",
-  "sourceCommit": "6362d69a7ea2569c8030bcf22d24c6d00f586a41",
+  "sourceCommit": "ad6b256542cd02827a35476f08cf927850d8a954",
   "includesWorkingTreeChanges": false,
   "manifestSelfExcluded": true,
-  "sourceTreeSha256": "b67c1e75c1d2f1e864d776c342d52520920ecd97c66331fce6100332c7e03a4b",
+  "sourceTreeSha256": "3da7fa053d5d2ee72c05bdbac1b8704351ba48fdf0426cc59d54f179ce68e1bc",
   "files": [
     {
       "path": ".github/workflows/check.yml",
@@ -35,8 +35,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 4411,
-      "sha256": "6c4aecfaef59d8f580b5acca4ac90c21bdb2451422927d98402ff212a93505d7"
+      "bytes": 3951,
+      "sha256": "c9c13047ad54c682d7f960735a96f26e7902a5735df9a8f0c6d886fb1a627c63"
     },
     {
       "path": "demo-summary.ts",
@@ -50,8 +50,8 @@
     },
     {
       "path": "demo.tsx",
-      "bytes": 28329,
-      "sha256": "12a952d5a2c7509461cbc7f87a61003affd55e63e2774d4073d8b86ebd4464da"
+      "bytes": 28296,
+      "sha256": "5ba05a971adea634ee60809896080c74dc8c7c1090e1122caee6089b3db19774"
     },
     {
       "path": "desktop/BackendRuntime.swift",
