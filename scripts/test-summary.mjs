@@ -18,3 +18,56 @@ assert.equal(
 console.log(
   "PASS: literal note section grouping, edit recomputation, empty input and capacity",
 );
+
+// Seeded random notes: rules the summary relies on but states nowhere else.
+function prng(seed) {
+  return () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const random = prng(20261208);
+const pick = (items) => items[Math.floor(random() * items.length)];
+const headings = ["材料", "资料来源", "来源", "问题", "观察", "结论", "下一步", "待办"];
+const words = ["读完第三章", "原话：保留", "核对 2 处", "<b>literal</b>", "a:b", "下一步再说", "  缩进", "尾随空格  "];
+const lists = ["sources", "observations", "nextSteps", "paragraphs"];
+for (let round = 0; round < 500; round++) {
+  const lines = [], expected = [];
+  for (let index = 0, count = Math.floor(random() * 14); index < count; index++) {
+    const kind = random();
+    if (kind < .2) lines.push(pick(["", "   ", "\t"]));
+    else if (kind < .55) {
+      const content = random() < .25 ? "" : pick(words);
+      lines.push(pick(["", " "]) + pick(headings) + pick(["", " "]) + pick([":", "："]) + pick(["", " "]) + content);
+      if (content.trim()) expected.push(content.trim());
+    } else {
+      // A plain line never starts with a heading here, so it must survive as written.
+      const content = pick(words.filter((word) => !headings.some((heading) => word.trim().startsWith(heading))));
+      lines.push(content);
+      expected.push(content.trim());
+    }
+  }
+  const text = lines.join("\n"), summary = summarizeNote(text);
+  const entries = lists.flatMap((name) => summary[name]);
+  assert.equal(summary.schema, "ordarc.note-summary/v1");
+  assert.deepEqual([...entries].sort(), [...expected].sort(), "a line was lost, duplicated or altered: " + JSON.stringify(text));
+  assert.ok(entries.every((entry) => entry && entry === entry.trim()));
+  for (const name of lists) {
+    let from = 0;
+    for (const entry of summary[name]) {
+      const at = expected.indexOf(entry, from);
+      assert.ok(at >= 0, "entries left their original order");
+      from = at + 1;
+    }
+  }
+  // The same note with Windows or old Mac line endings reads the same.
+  assert.deepEqual(summarizeNote(text.replaceAll("\n", "\r\n")), summary, "CRLF changed the summary: " + JSON.stringify(text));
+  // Saving a note again never changes its summary.
+  assert.deepEqual(summarizeNote(text), summary);
+}
+assert.deepEqual(summarizeNote("材料：甲\r\n\r\n观察：乙\r\n下一步：丙"), summarizeNote("材料：甲\n\n观察：乙\n下一步：丙"));
+assert.equal(summarizeNote("a".repeat(20000)).paragraphs.length, 1);
+for (const value of [null, undefined, 3, ["a"], {}]) assert.throws(() => summarizeNote(value));
+console.log("PASS: 500 seeded notes keep every line once, in order, with any line ending");

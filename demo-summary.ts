@@ -19,8 +19,9 @@ export function summarizeNote(text: string): NoteSummary {
   let section: keyof Omit<NoteSummary, "schema"> = "paragraphs";
   for (const paragraph of text.split(/\n\s*\n/).filter((p) => p.trim())) {
     for (const line of paragraph.split("\n").filter((p) => p.trim())) {
-      const match = line.match(
-        /^\s*(材料|资料来源|来源|问题|观察|结论|下一步|待办)\s*[:：]\s*(.*)$/,
+      // Trim first: a trailing carriage return from a Windows file must not hide a heading.
+      const match = line.trim().match(
+        /^(材料|资料来源|来源|问题|观察|结论|下一步|待办)\s*[:：]\s*(.*)$/s,
       );
       if (match) {
         section = ["材料", "资料来源", "来源"].includes(match[1]!)

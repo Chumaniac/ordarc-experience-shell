@@ -16,8 +16,51 @@ type Note = {
 const key = "ordarc.notes.v1";
 // One note may contain 11 × 20,000 UTF-16 units, plus its summary and JSON escapes.
 const maxImportBytes = 2 * 1024 * 1024;
+// randomUUID exists only in secure contexts. An unpacked copy served from a LAN address
+// still has getRandomValues, so a note can always be created.
+function newId(): string {
+  if (typeof crypto.randomUUID === "function") return crypto.randomUUID();
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6]! & 0x0f) | 0x40;
+  bytes[8] = (bytes[8]! & 0x3f) | 0x80;
+  const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
+// Appearance follows the system until the reader chooses; only that choice is stored.
+type Theme = "light" | "dark";
+const themeKey = "ordarc.theme";
+function storedTheme(): Theme | null {
+  try {
+    const value = localStorage.getItem(themeKey);
+    return value === "dark" || value === "light" ? value : null;
+  } catch {
+    return null;
+  }
+}
+{
+  const chosen = storedTheme();
+  if (chosen) document.documentElement.dataset.theme = chosen;
+}
+function useTheme() {
+  const [chosen, setChosen] = useState(storedTheme);
+  const [systemDark, setSystemDark] = useState(() => window.matchMedia("(prefers-color-scheme: dark)").matches);
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const update = () => setSystemDark(media.matches);
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
+  const theme: Theme = chosen ?? (systemDark ? "dark" : "light");
+  const toggle = () => {
+    const next: Theme = theme === "dark" ? "light" : "dark";
+    try { localStorage.setItem(themeKey, next); } catch { /* the choice still applies to this visit */ }
+    document.documentElement.dataset.theme = next;
+    setChosen(next);
+  };
+  return { theme, toggle };
+}
 const blank = (): Note => ({
-  id: crypto.randomUUID(),
+  id: newId(),
   title: "",
   kind: "研习",
   notes: "",
@@ -106,6 +149,7 @@ function Demo() {
     [compact, setCompact] = useState(false),
     [recordsExpanded, setRecordsExpanded] = useState(false),
     [inspectorExpanded, setInspectorExpanded] = useState(false);
+  const { theme, toggle: toggleTheme } = useTheme();
   useEffect(() => {
     const media = window.matchMedia("(max-width: 720px)");
     const update = () => setCompact(media.matches);
@@ -228,7 +272,7 @@ function Demo() {
         throw Error("记录文件格式不正确。");
       if (canLeave()) {
         const n: Note = d.note;
-        setDraft({id: crypto.randomUUID(), title: n.title, kind: n.kind, notes: n.notes,
+        setDraft({id: newId(), title: n.title, kind: n.kind, notes: n.notes,
           at: new Date(n.at).toISOString(), versions: n.versions.map(v => ({notes:v.notes, at:new Date(v.at).toISOString()}))});
         setDirty(true);
         setMessage("已载入导入草稿，检查后保存。");
@@ -300,7 +344,9 @@ function Demo() {
             <div className="sidebar-bottom"><a href="#help">使用说明</a></div>
           </aside>
         <div className="workspace-main">
-          <header className="workspace-bar"><span>个人记录</span></header>
+          <header className="workspace-bar"><span>个人记录</span><button type="button" className="theme-toggle" aria-label={theme === "dark" ? "切换到浅色外观" : "切换到深色外观"} onClick={toggleTheme}>{theme === "dark"
+            ? <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+            : <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>}</button></header>
           <main id="content" tabIndex={-1}>
 
           <section className="note-purpose" aria-label="页面用途"><p>写下一份阅读或研习记录：标题、栏目和正文。保存后可以搜索、回看旧版本，并导出备份。</p><p>记录只保存在本机，不需要账号，也不会上传。这里只整理文字，命盘和问事在 Ordarc 正式工作台。</p></section>

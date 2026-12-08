@@ -8,7 +8,7 @@
 
 **[在浏览器里试用 →](https://chumaniac.github.io/ordarc-experience-shell/)** · [Ordarc 正式工作台](https://chumanic.com/)
 
-试用页只整理文字。命盘和问事功能在正式工作台。
+试用页只整理文字。命盘和问事功能在正式工作台。页面跟随系统的浅色或深色外观，也可以用右上角的按钮切换；Ctrl/⌘ + S 保存。
 
 [![Ordarc 的记录编辑、记录列表与摘要界面](docs/preview/online.png)](https://chumaniac.github.io/ordarc-experience-shell/)
 
@@ -70,7 +70,7 @@ import '@ordarc/experience-shell/styles.css'; // 可选
 
 ## 数据保存在哪里
 
-记录保存在浏览器的本地存储里（键名 `ordarc.notes.v1`），不上传。最多 50 条记录，全部记录合计约 5 MB，单条正文 20,000 字符；导入文件不超过 2 MiB。
+记录保存在浏览器的本地存储里（键名 `ordarc.notes.v1`），不上传。选过的外观另存一项（键名 `ordarc.theme`）。最多 50 条记录，全部记录合计约 5 MB，单条正文 20,000 字符；导入文件不超过 2 MiB。
 
 清除浏览器数据会删除记录。换浏览器或设备前，先导出 JSON。
 
