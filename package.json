@@ -18,6 +18,7 @@
     "README.md",
     "LICENSE",
     "demo-summary.ts",
+    "docs/components.md",
     "docs/preview/online.png"
   ],
   "scripts": {

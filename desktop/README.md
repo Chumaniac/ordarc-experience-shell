@@ -1,25 +1,32 @@
-# macOS window application
+# Mac 窗口程序
 
-This local application has its own macOS window, menu and Dock identity. Ordarc includes its built interface and serves only those assets on loopback; it does not need a terminal or an external browser to stay open. It uses the system WebKit engine rather than shipping another browser runtime.
+把记录页面做成一个独立的 Mac 窗口程序，有自己的窗口、菜单和 Dock 图标，不需要一直开着终端或浏览器。它使用系统自带的 WebKit。
 
-From this source checkout, using the installed Node version and macOS command-line tools:
+## 构建
+
+需要 macOS 命令行工具和 Node。在仓库目录运行：
 
 ```sh
 npm run build
 python3 desktop/build_app.py --output /a/new/output/directory
 ```
 
-Open `Ordarc.app` from that directory or copy it to `~/Applications`. The builder refuses to replace an existing application and requires committed source. `--preview` explicitly marks a working-tree review build.
+在输出目录里打开 `Ordarc.app`，或者复制到 `~/Applications`。构建器不会覆盖已有的程序，并且要求源码已经提交；想用未提交的改动试构建时加 `--preview`。
 
-Records stay in this application's WebKit storage. Existing browser records remain in their browser; use the existing JSON export/import flow when moving records. Import loads a draft and does not overwrite saved notes. Keep the same application identifier and configured loopback port across upgrades so the storage origin stays stable.
+## 使用
 
-The window provides file selection, download destination selection, ordinary copy/paste and JavaScript confirmation dialogs. Closing or reloading checks the page's existing unsaved-edit guard. `Command-S` saves the current record.
+- 记录保存在这个程序自己的存储里，和浏览器里的记录互不相通。要搬运记录时，在一边导出 JSON，在另一边导入。
+- 导入的记录作为草稿打开，不会覆盖已保存的记录。
+- Command-S 保存当前记录；有未保存的编辑时，关闭或重新载入窗口会先询问。
+- 升级时保持程序标识和端口不变，否则程序会找不到原来的记录。
 
-The built-in `--smoke-check /private/result.json --snapshot /private/view.png` creates an isolated, nonpersistent WebKit session, reports only bounded window/page metadata and exits. It does not read the normal application's saved records. Native local asset checks:
+## 检查
 
 ```sh
 xcrun swiftc -swift-version 5 desktop/LocalWebServer.swift desktop/tests/ServerTests.swift -o /tmp/ordarc-server-checks
 /tmp/ordarc-server-checks
 ```
 
-Build outputs, private runtime state, credentials and user records do not belong in Git. Locally built applications use an ad-hoc signature; this is a local macOS build, not a notarized redistribution release.
+程序还带一个自检参数 `--smoke-check /private/result.json --snapshot /private/view.png`：它在一个不保存数据的临时会话里打开窗口，写出窗口和页面的基本信息后退出，不读取你保存的记录。
+
+本地构建的程序使用临时签名，没有经过 Apple 公证。
