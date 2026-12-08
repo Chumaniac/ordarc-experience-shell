@@ -3,10 +3,10 @@
   "product": "Ordarc experience shell",
   "scope": "presentation-only",
   "license": "MIT",
-  "sourceCommit": "85c7744c6124b2f195fe16461fd4986c828d0aa3",
+  "sourceCommit": "56583259e72a04ac9a0cf49fc4f750b40cf579a6",
   "includesWorkingTreeChanges": false,
   "manifestSelfExcluded": true,
-  "sourceTreeSha256": "aba26702162f2eb2a0af605a5b7034b30d8ea2cd09b3cb4b6a1e7c9e07755a6c",
+  "sourceTreeSha256": "0490c1f2e2b0f5bd50385a90c6c6913cc850c5efe65323c0d65033bb46e11fb3",
   "files": [
     {
       "path": ".github/workflows/check.yml",
@@ -35,8 +35,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 10579,
-      "sha256": "22b99fae5c16006dc1d80e3900c508ddff166e2456e2b928c6cd716d6a22cacf"
+      "bytes": 3944,
+      "sha256": "de2e9ef8b07e6fd42efaa64e97b302391e026bf61364adde0d2e7b8e8d310dbf"
     },
     {
       "path": "demo-summary.ts",
@@ -65,8 +65,8 @@
     },
     {
       "path": "desktop/README.md",
-      "bytes": 1923,
-      "sha256": "b4d9a1eaaf98012c1bd069e993f464619ed4fbd6355e908c79177324765dfa6f"
+      "bytes": 1475,
+      "sha256": "c09898dd7e1109c58556acab17241aac4093c9fcd8d60ae4d144bd381c78f6c5"
     },
     {
       "path": "desktop/app.json",
@@ -104,9 +104,9 @@
       "sha256": "f0da7defda9984aeb7863a3db6a05d76a05fd98969061011e3e4256e72aad9c3"
     },
     {
-      "path": "docs/PRODUCT_EXPERIENCE.md",
-      "bytes": 1509,
-      "sha256": "67fafe7b36affccde29ace80bef79944bbd4964b2e0b427585798ac0063a6e11"
+      "path": "docs/components.md",
+      "bytes": 4155,
+      "sha256": "9eb2827cb8d059f4efb08736952bfb4f875d19d417ee8062d265fa1a8bd0d421"
     },
     {
       "path": "docs/preview/online.png",
@@ -135,13 +135,13 @@
     },
     {
       "path": "package.json",
-      "bytes": 1248,
-      "sha256": "128396bcf28b2cfb14f77f996841875644835fda13fe406f373ec1d2bc4ab8f1"
+      "bytes": 1274,
+      "sha256": "65845abc19e3b6641f57cb0875601d61e7a011ddcc8a119e2499a96f9c05e276"
     },
     {
       "path": "scripts/provenance.mjs",
-      "bytes": 4596,
-      "sha256": "29df97164393c1ca06c3853055bc5064fcf866fcdaf67f5fb3a25e7b59671cfd"
+      "bytes": 4588,
+      "sha256": "29d6817e1c8d70b7b2ec907f1ad5ba63c676e3744ce623450b9c1107c20f04ce"
     },
     {
       "path": "scripts/test-summary.mjs",
