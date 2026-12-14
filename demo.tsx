@@ -117,11 +117,14 @@ function planRestore(incoming: Note[], existing: Note[]) {
   }
   return {add, skipped, keepBoth};
 }
-function read(): { items: Note[]; error: string } {
+function read(known?: Note[]): { items: Note[]; error: string } {
   try {
     const raw = localStorage.getItem(key);
     if (raw === null) return { items: [], error: "" };
     if (raw.length > storageLimit) throw Error();
+    // Only bypass parsing for an exact match to the already validated in-memory records.
+    if (known && raw === JSON.stringify({ version: 1, items: known }))
+      return { items: known, error: "" };
     const d = JSON.parse(raw);
     if (
       d.version !== 1 ||
@@ -163,9 +166,22 @@ function VersionComparison({ previous, current }: { previous: string; current: s
   </div>;
 }
 
+// A single line edit should not rebuild thousands of unchanged list items.
+function SummaryLines({lines, list}: {lines: string[]; list: boolean}) {
+  const blocks = [];
+  for (let start = 0; start < lines.length; start += 64) {
+    blocks.push(<SummaryBlock key={start} lines={lines.slice(start, start + 64)} list={list} />);
+  }
+  return blocks;
+}
+const SummaryBlock = React.memo(function SummaryBlock({lines, list}: {lines: string[]; list: boolean}) {
+  return <>{lines.map((line, index) => list ? <li key={index}>{line}</li> : <p key={index}>{line}</p>)}</>;
+}, (before, after) => before.list === after.list && (before.lines === after.lines ||
+  (before.lines.length === after.lines.length && before.lines.every((line, i) => line === after.lines[i]))));
+
 function Demo() {
   const [compared, setCompared] = useState<Note["versions"][number] | null>(null);
-  const [initial] = useState(read),
+  const [initial] = useState(() => read()),
     [items, setItems] = useState(initial.items),
     [draft, commitDraft] = useState<Note>(blank),
     [dirty, setDirty] = useState(false),
@@ -215,7 +231,8 @@ function Demo() {
     setImporting(false);
     commitDraft(next);
   }
-  const summary = summarizeNote(draft.notes);
+  const summary = useMemo(() => summarizeNote(draft.notes), [draft.notes]);
+  const matches = useMemo(() => items.filter(n => (n.title + n.kind).includes(query)), [items, query]);
   const canLeave = () =>
     !dirty || window.confirm("当前编辑尚未保存，放弃这些修改？");
   const edit = (patch: Partial<Note>) => {
@@ -239,9 +256,9 @@ function Demo() {
   };
   const persist = (next: Note[]) => {
     if (initial.error) throw Error(initial.error);
-    const current = read();
+    const current = read(items);
     if (current.error) throw Error(current.error);
-    if (JSON.stringify(current.items) !== JSON.stringify(items))
+    if (current.items !== items && JSON.stringify(current.items) !== JSON.stringify(items))
       throw Error("记录已在其他页面更改。请先导出当前草稿，再刷新页面。");
     const data = JSON.stringify({ version: 1, items: next });
     if (data.length > storageLimit)
@@ -392,9 +409,7 @@ function Demo() {
             </label>
             <p className="muted">{items.length} / 50 条记录</p>
             <div className="sidebar-records">
-            {items
-              .filter((n) => (n.title + n.kind).includes(query))
-              .map((n) => (
+            {matches.map((n) => (
                 <button
                   className={
                     "record-item" + (n.id === draft.id ? " selected" : "")
@@ -408,7 +423,7 @@ function Demo() {
                   </small>
                 </button>
               ))}
-            {items.length > 0 && !items.some(n => (n.title + n.kind).includes(query)) ? <p className="muted">没有匹配的记录，请换个词或清空搜索。</p> : null}
+            {items.length > 0 && !matches.length ? <p className="muted">没有匹配的记录，请换个词或清空搜索。</p> : null}
             {!items.length ? (
               <p className="muted">还没有记录。从示例或一条新记录开始。</p>
             ) : null}
@@ -522,7 +537,7 @@ function Demo() {
               <button type="button" onClick={exportBackup} disabled={!!initial.error}>备份全部记录</button>
               {importing ? <button type="button" onClick={cancelImport}>取消导入</button> : null}
               {items.some((n) => n.id === draft.id) ? (
-                <button
+                <button className="delete-record"
                   onClick={() => {
                     if (window.confirm(dirty ? "删除这条本机记录并放弃未保存的编辑？" : "删除这条本机记录？建议先导出备份。")) {
                       try {
@@ -573,9 +588,7 @@ function Demo() {
                     <h4>{group.title}</h4>
                     {summary[group.key].length ? (
                       <ul>
-                        {summary[group.key].map((line, i) => (
-                          <li key={i}>{line}</li>
-                        ))}
+                        <SummaryLines lines={summary[group.key]} list />
                       </ul>
                     ) : (
                       <p className="muted">
@@ -588,9 +601,7 @@ function Demo() {
               {summary.paragraphs.length ? (
                 <article>
                   <h4>其他记录</h4>
-                  {summary.paragraphs.map((line, i) => (
-                    <p key={i}>{line}</p>
-                  ))}
+                  <SummaryLines lines={summary.paragraphs} list={false} />
                 </article>
               ) : null}
             </section>
