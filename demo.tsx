@@ -240,9 +240,23 @@ function Demo() {
   const canLeave = () =>
     !dirty || window.confirm("当前编辑尚未保存，放弃这些修改？");
   const edit = (patch: Partial<Note>) => {
+    if (message === '已保存。' || message === '剩余字数不足，请先删减正文再添加。') setMessage('');
     setDraft({ ...draft, ...patch });
     setDirty(true);
   };
+  function appendSection(name: string) {
+    const line = draft.notes && !draft.notes.endsWith("\n") ? "\n" : "";
+    const notes = draft.notes + line + name + "：";
+    if (notes.length > 20000) {
+      setMessage("剩余字数不足，请先删减正文再添加。");
+      return;
+    }
+    edit({ notes });
+    requestAnimationFrame(() => {
+      body.current?.focus();
+      body.current?.setSelectionRange(notes.length, notes.length);
+    });
+  }
   function loadExample() {
     if (!canLeave()) return;
     setDraft({ ...blank(), title: "一次阅读记录", notes: "材料：一篇关于时间安排的文章\n\n观察：上午适合处理需要连续思考的事。\n\n下一步：下周留出两段不安排会议的时间。" });
@@ -370,7 +384,7 @@ function Demo() {
     } catch (e) {
       if (generation === importGeneration.current)
         setMessage(e instanceof SyntaxError || e instanceof TypeError
-          ? "无法读取记录，请选择从 Ordarc 导出的 JSON 文件。"
+          ? "打不开这个文件。请选择之前下载的记录或备份文件（.json）。"
           : e instanceof Error ? e.message : "导入失败，请重选文件。");
     } finally {
       clearTimeout(timer);
@@ -381,7 +395,7 @@ function Demo() {
     const latest = read(stored);
     if (latest.error) { setMessage(latest.error); return; }
     download(JSON.stringify({version:1, items:latest.items}), "ordarc-backup.json", "application/json");
-    setMessage(dirty ? "备份不含当前草稿，可单独导出 JSON。" : "");
+    setMessage(dirty ? "备份只包含已保存的记录。要保留草稿，请点“下载这篇记录”。" : "");
   }
   function restoreBackup() {
     if (!restorePlan?.add.length) return;
@@ -419,6 +433,8 @@ function Demo() {
                   if (canLeave()) {
                     setDraft(blank());
                     setDirty(false);
+                    setMessage("");
+                    requestAnimationFrame(() => document.getElementById("note-title")?.focus());
                   }
                 }}
               >
@@ -468,7 +484,7 @@ function Demo() {
               ))}
             {items.length > 0 && !matches.length ? <p className="muted">没有匹配的记录，请换个词或清空搜索。</p> : null}
             {!items.length ? (
-              <p className="muted">还没有记录。从示例或一条新记录开始。</p>
+              <p className="muted">保存后，你的笔记会出现在这里。</p>
             ) : null}
             </div>
             </div>
@@ -481,8 +497,8 @@ function Demo() {
           <main id="content" tabIndex={-1}>
 
           <section className="note-purpose" aria-label="页面用途">
-            <p>记录仅保存在当前浏览器。换设备前请先备份。</p>
-            <span>命盘和问事请使用 Ordarc 正式工作台。</span>
+            <p>笔记只保存在此浏览器，换设备前请先备份。</p>
+            <span>按 Ctrl / ⌘ + S 保存</span>
           </section>
           {deleted && <div className="undo-bar">
             <span role="status">已删除「{deleted.note.title}」。刷新或再次删除前可恢复已保存版本。</span>
@@ -490,13 +506,14 @@ function Demo() {
           </div>}
           <div className="note-desk"><section className="note-editor" aria-label="编辑记录">
             <div className="editor-heading">
-              <h1 id="record-title" tabIndex={-1}>{draft.title || "新记录"}</h1>
+              <h1 id="record-title" tabIndex={-1}>{draft.title || "写一篇笔记"}</h1>
               <span>{dirty ? "尚未保存" : items.some((item) => item.id === draft.id) ? "已保存" : "新建"}</span>
             </div>
             <div className="note-meta">
             <label>
               标题
               <input
+                id="note-title" placeholder="给这篇笔记起个标题"
                 value={draft.title}
                 maxLength={100}
                 onChange={(e) => edit({ title: e.target.value })}
@@ -515,6 +532,12 @@ function Demo() {
               </select>
             </label>
             </div>
+            <div className="section-tools" role="group" aria-label="在正文末尾添加一行">
+              <span>在末尾添加</span>
+              {["材料","观察","下一步"].map(name =>
+                <button key={name} type="button" aria-label={"添加" + name} onClick={()=>appendSection(name)}>＋ {name}</button>
+              )}
+            </div>
             <label>
               记录正文
               <textarea ref={body}
@@ -524,7 +547,7 @@ function Demo() {
                 maxLength={20000}
                 value={draft.notes}
                 onChange={(e) => edit({ notes: e.target.value })}
-                placeholder="写下资料来源、观察和下一步。"
+                placeholder="写下你的想法，或用上方按钮分条记录。"
               />
             </label>
             <p className="muted" id="note-length">
@@ -552,7 +575,7 @@ function Demo() {
                   )
                 }
               >
-                导出 JSON
+                下载这篇记录
               </button>
               <button
                 onClick={() =>
@@ -568,10 +591,10 @@ function Demo() {
                   )
                 }
               >
-                导出 Markdown
+                下载文字版
               </button>
               <label className="import-button">
-                导入记录
+                打开记录文件
                 <input
                   id="record-import"
                   type="file"
@@ -623,10 +646,10 @@ function Demo() {
               </div>
             </section>}
             <p id="note-status" tabIndex={-1} role="status" aria-busy={importing}>{message}</p>
-            </section><div className="inspector-wrap"><button className="inspector-toggle" aria-label="摘要、预览与旧版本" aria-expanded={inspectorExpanded} aria-controls="note-inspector" type="button" onClick={() => setInspectorExpanded(!inspectorExpanded)}>摘要、预览与旧版本</button><aside id="note-inspector" className="note-inspector" hidden={compact && !inspectorExpanded} aria-label="记录依据与版本"><section className="structured-note" aria-label="结构化记录">
-              <h3 id="note-summary-heading" tabIndex={-1}>记录摘要</h3>
+            </section><div className="inspector-wrap"><button className="inspector-toggle" aria-label="提纲、预览与旧版本" aria-expanded={inspectorExpanded} aria-controls="note-inspector" type="button" onClick={() => setInspectorExpanded(!inspectorExpanded)}>提纲、预览与旧版本</button><aside id="note-inspector" className="note-inspector" hidden={compact && !inspectorExpanded} aria-label="笔记提纲与历史版本"><section className="structured-note" aria-label="笔记提纲">
+              <h3 id="note-summary-heading" tabIndex={-1}>笔记提纲</h3>
               <p className="muted">
-                正文里以「材料：」「观察：」「下一步：」开头的内容会归到这里。
+                用正文上方的按钮加一行，内容会自动整理到对应位置。
               </p>
               <div className="note-summary-grid">
                 {(
@@ -660,7 +683,7 @@ function Demo() {
             <details>
               <summary>预览正文</summary>
               <article className="note-preview">
-                {draft.notes || "正文为空。"}
+                {draft.notes || "写完正文后，在这里查看。"}
               </article>
             </details>
             <details>
@@ -684,14 +707,14 @@ function Demo() {
                   </div>
                 ))
               ) : (
-                <p>首次保存后，再修改正文即可保留旧版本。</p>
+                <p>修改正文并再次保存后，可以在这里找回上一版。</p>
               )}
             </details>
           </aside></div></div>
         <section id="help" className="help">
           <h2>使用说明</h2>
           <p>
-            换浏览器或设备前先导出 JSON。导入的记录先作为草稿打开，检查后再保存。
+            “下载这篇记录”会保存可重新打开的 JSON 文件。“下载文字版”适合阅读或分享（Markdown）。换设备时，请先保存草稿，再备份全部记录。在新设备上选择“打开记录文件”即可恢复。
           </p>
         </section>
           </main>
