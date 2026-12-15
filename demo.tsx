@@ -117,14 +117,13 @@ function planRestore(incoming: Note[], existing: Note[]) {
   }
   return {add, skipped, keepBoth};
 }
-function read(known?: Note[]): { items: Note[]; error: string } {
+type Stored = { items: Note[]; raw: string | null; error: string };
+function read(known?: Stored): Stored {
   try {
     const raw = localStorage.getItem(key);
-    if (raw === null) return { items: [], error: "" };
+    if (known && !known.error && raw === known.raw) return known;
+    if (raw === null) return { items: [], raw, error: "" };
     if (raw.length > storageLimit) throw Error();
-    // Only bypass parsing for an exact match to the already validated in-memory records.
-    if (known && raw === JSON.stringify({ version: 1, items: known }))
-      return { items: known, error: "" };
     const d = JSON.parse(raw);
     if (
       d.version !== 1 ||
@@ -134,10 +133,10 @@ function read(known?: Note[]): { items: Note[]; error: string } {
       new Set(d.items.map((n: Note) => n.id)).size !== d.items.length
     )
       throw Error();
-    return { items: d.items, error: "" };
+    return { items: d.items, raw, error: "" };
   } catch {
     return {
-      items: [],
+      items: [], raw: null,
       error:
         "本机记录无法读取。原数据已保留，当前禁止覆盖保存。请先导出记录并检查本机存储。",
     };
@@ -166,29 +165,31 @@ function VersionComparison({ previous, current }: { previous: string; current: s
   </div>;
 }
 
-// A single line edit should not rebuild thousands of unchanged list items.
-function SummaryLines({lines, list}: {lines: string[]; list: boolean}) {
+// Keep list semantics, but lay out plain text in bounded blocks so one edit
+// cannot invalidate the whole 20,000-character paragraph.
+function SummaryLines({lines, list = false}: {lines: string[]; list?: boolean}) {
   const blocks = [];
   for (let start = 0; start < lines.length; start += 64) {
-    blocks.push(<SummaryBlock key={start} lines={lines.slice(start, start + 64)} list={list} />);
+    const part = lines.slice(start, start + 64);
+    blocks.push(list ? <SummaryList key={start} lines={part} /> :
+      <div key={start}>{part.join("\n")}</div>);
   }
   return blocks;
 }
-const SummaryBlock = React.memo(function SummaryBlock({lines, list}: {lines: string[]; list: boolean}) {
-  return <>{lines.map((line, index) => list ? <li key={index}>{line}</li> : <p key={index}>{line}</p>)}</>;
-}, (before, after) => before.list === after.list && (before.lines === after.lines ||
-  (before.lines.length === after.lines.length && before.lines.every((line, i) => line === after.lines[i]))));
+const SummaryList = React.memo(function SummaryList({lines}: {lines: string[]}) {
+  return <>{lines.map((line, index) => <li key={index}>{line}</li>)}</>;
+}, (a, b) => a.lines.length === b.lines.length && a.lines.every((line, i) => line === b.lines[i]));
 
 function Demo() {
   const [deleted, setDeleted] = useState<{note: Note; index:number} | null>(null);
   const search = useRef<HTMLInputElement>(null);
   const body = useRef<HTMLTextAreaElement>(null);
   const [compared, setCompared] = useState<Note["versions"][number] | null>(null);
-  const [initial] = useState(() => read()),
-    [items, setItems] = useState(initial.items),
-    [draft, commitDraft] = useState<Note>(blank),
+  const [stored, setStored] = useState(() => read());
+  const { items } = stored;
+  const [draft, commitDraft] = useState<Note>(blank),
     [dirty, setDirty] = useState(false),
-    [message, setMessage] = useState(initial.error),
+    [message, setMessage] = useState(stored.error),
     [query, setQuery] = useState(""),
     [compact, setCompact] = useState(false),
     [recordsExpanded, setRecordsExpanded] = useState(false),
@@ -264,8 +265,8 @@ function Demo() {
     }
   };
   const persist = (next: Note[]) => {
-    if (initial.error) throw Error(initial.error);
-    const current = read(items);
+    if (stored.error) throw Error(stored.error);
+    const current = read(stored);
     if (current.error) throw Error(current.error);
     if (current.items !== items && JSON.stringify(current.items) !== JSON.stringify(items))
       throw Error("记录已在其他页面更改。请先导出当前草稿，再刷新页面。");
@@ -273,7 +274,7 @@ function Demo() {
     if (data.length > storageLimit)
       throw Error("记录存储已达上限，请先导出并整理旧版本。");
     localStorage.setItem(key, data);
-    setItems(next);
+    setStored({items:next,raw:data,error:""});
   };
   function undoDelete() {
     if (!deleted) return;
@@ -377,7 +378,7 @@ function Demo() {
     }
   }
   function exportBackup() {
-    const latest = read();
+    const latest = read(stored);
     if (latest.error) { setMessage(latest.error); return; }
     download(JSON.stringify({version:1, items:latest.items}), "ordarc-backup.json", "application/json");
     setMessage(dirty ? "备份不含当前草稿，可单独导出 JSON。" : "");
@@ -534,7 +535,7 @@ function Demo() {
                 className="primary"
                 data-desktop-save="record"
                 onClick={save}
-                disabled={!dirty || !!initial.error}
+                disabled={!dirty || !!stored.error}
               >
                 保存记录
               </button>
@@ -583,7 +584,7 @@ function Demo() {
                   }}
                 />
               </label>
-              <button type="button" onClick={exportBackup} disabled={!!initial.error}>备份全部记录</button>
+              <button type="button" onClick={exportBackup} disabled={!!stored.error}>备份全部记录</button>
               {importing ? <button type="button" onClick={cancelImport}>取消导入</button> : null}
               {items.some((n) => n.id === draft.id) ? (
                 <button className="delete-record"
@@ -617,7 +618,7 @@ function Demo() {
               {items.length + restorePlan.add.length > noteLimit && <p>最多保存 50 条。请先备份并整理现有记录。</p>}
               <div className="actions">
                 <button type="button" className="primary" onClick={restoreBackup}
-                  disabled={!!initial.error || !restorePlan.add.length || items.length + restorePlan.add.length > noteLimit}>恢复{restorePlan.add.length > 0 && ` ${restorePlan.add.length} 条`}</button>
+                  disabled={!!stored.error || !restorePlan.add.length || items.length + restorePlan.add.length > noteLimit}>恢复{restorePlan.add.length > 0 && ` ${restorePlan.add.length} 条`}</button>
                 <button type="button" onClick={cancelImport}>取消</button>
               </div>
             </section>}
@@ -652,7 +653,7 @@ function Demo() {
               {summary.paragraphs.length ? (
                 <article>
                   <h4>其他记录</h4>
-                  <SummaryLines lines={summary.paragraphs} list={false} />
+                  <div className="paragraphs"><SummaryLines lines={summary.paragraphs} /></div>
                 </article>
               ) : null}
             </section>

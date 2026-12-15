@@ -30,6 +30,8 @@ struct ServerChecks {
         server.response(method: method, target: path, host: requestHost).0 == status,
         "HTTP contract failed")
     }
+    let head = server.response(method: "HEAD", target: "/", host: host)
+    precondition(head.2.isEmpty && head.3 == "synthetic interface".utf8.count)
     let second = LocalWebServer(root: root)
     do {
       _ = try second.start(port: port)

@@ -8,14 +8,9 @@ struct AppConfiguration: Decodable {
   let port: UInt16
   let sourceCommit: String
   let includesWorkingTreeChanges: Bool
-  let mode: String
-  let path: String?
-  let launch: LaunchConfiguration?
   let closeGuardSelector: String?
-  let smokePort: UInt16?
   let saveSelector: String?
   let readySelector: String?
-  let workspaceSelectable: Bool?
 }
 
 final class DesktopApplication: NSObject, NSApplicationDelegate, NSWindowDelegate,
@@ -26,7 +21,6 @@ final class DesktopApplication: NSObject, NSApplicationDelegate, NSWindowDelegat
   var window: NSWindow!
   var web: WKWebView!
   var server: LocalWebServer?
-  var backend: BackendRuntime?
   var origin: URL!
   var closingApproved = false
   var smokeCompleted = false
@@ -51,7 +45,6 @@ final class DesktopApplication: NSObject, NSApplicationDelegate, NSWindowDelegat
     snapshotOutput = value("--snapshot")
   }
   func applicationDidFinishLaunching(_ notification: Notification) {
-    NSApp.appearance = NSAppearance(named: .aqua)
     signal(SIGTERM, SIG_IGN)
     terminationSignal = DispatchSource.makeSignalSource(signal: SIGTERM, queue: .main)
     terminationSignal?.setEventHandler { NSApp.terminate(nil) }
@@ -124,37 +117,13 @@ final class DesktopApplication: NSObject, NSApplicationDelegate, NSWindowDelegat
     loadingLabel.stringValue = "正在打开 " + configuration.name
     retryButton.isHidden = true
     do {
-      if configuration.mode == "static" {
-        if server == nil {
-          let assets = LocalWebServer(root: resources.appendingPathComponent("ui"))
-          let port = try assets.start(port: smokeOutput == nil ? configuration.port : 0)
-          server = assets
-          origin = URL(string: "http://127.0.0.1:\(port)/")!
-        }
-        web.load(URLRequest(url: origin))
-      } else if let launch = configuration.launch {
-        let port =
-          smokeOutput == nil ? configuration.port : configuration.smokePort ?? configuration.port
+      if server == nil {
+        let assets = LocalWebServer(root: resources.appendingPathComponent("ui"))
+        let port = try assets.start(port: smokeOutput == nil ? configuration.port : 0)
+        server = assets
         origin = URL(string: "http://127.0.0.1:\(port)/")!
-        if backend == nil {
-          backend = try BackendRuntime(
-            configuration: launch, resources: resources, smoke: smokeOutput != nil)
-        }
-        backend!.start(
-          url: origin,
-          workspace: UserDefaults.standard.string(forKey: "selectedWorkspace")
-            ?? launch.workingDirectory
-        ) { ready in
-          if ready {
-            self.web.load(
-              URLRequest(url: self.origin.appendingPathComponent(self.configuration.path ?? "")))
-          } else {
-            self.showFailure()
-          }
-        }
-      } else {
-        showFailure()
       }
+      web.load(URLRequest(url: origin))
     } catch { showFailure() }
   }
   func installMenus() {
@@ -171,22 +140,14 @@ final class DesktopApplication: NSObject, NSApplicationDelegate, NSWindowDelegat
     app.addItem(
       withTitle: "退出 \(configuration.name)", action: #selector(NSApplication.terminate(_:)),
       keyEquivalent: "q")
-    if configuration.saveSelector != nil || configuration.workspaceSelectable == true {
+    if configuration.saveSelector != nil {
       let fileItem = NSMenuItem(title: "文件", action: nil, keyEquivalent: "")
       let file = NSMenu()
       fileItem.submenu = file
       menu.addItem(fileItem)
-      if configuration.workspaceSelectable == true {
-        let open = NSMenuItem(
-          title: "打开工作目录…", action: #selector(chooseWorkspace), keyEquivalent: "o")
-        open.target = self
-        file.addItem(open)
-      }
-      if configuration.saveSelector != nil {
-        let save = NSMenuItem(title: "保存记录", action: #selector(saveContent), keyEquivalent: "s")
-        save.target = self
-        file.addItem(save)
-      }
+      let save = NSMenuItem(title: "保存记录", action: #selector(saveContent), keyEquivalent: "s")
+      save.target = self
+      file.addItem(save)
     }
     let editItem = NSMenuItem(title: "编辑", action: nil, keyEquivalent: "")
     editItem.submenu = edit
@@ -203,22 +164,6 @@ final class DesktopApplication: NSObject, NSApplicationDelegate, NSWindowDelegat
     reload.target = self
     view.addItem(reload)
     NSApp.mainMenu = menu
-  }
-  @objc func chooseWorkspace() {
-    checkUnsaved { allowed in
-      guard allowed else { return }
-      let panel = NSOpenPanel()
-      panel.canChooseFiles = false
-      panel.canChooseDirectories = true
-      panel.allowsMultipleSelection = false
-      panel.beginSheetModal(for: self.window) { result in
-        guard result == .OK, let url = panel.url else { return }
-        self.backend?.stop()
-        self.backend = nil
-        UserDefaults.standard.set(url.path, forKey: "selectedWorkspace")
-        self.beginLoading()
-      }
-    }
   }
   @objc func saveContent() {
     guard let selector = configuration.saveSelector else { return }
@@ -276,7 +221,6 @@ final class DesktopApplication: NSObject, NSApplicationDelegate, NSWindowDelegat
   }
   func applicationWillTerminate(_ notification: Notification) {
     server?.stop()
-    backend?.stop()
   }
   func showFailure() {
     if smokeOutput != nil {
@@ -352,7 +296,6 @@ final class DesktopApplication: NSObject, NSApplicationDelegate, NSWindowDelegat
   func finishSmoke(success: Bool, page: [String: Any]) {
     guard !smokeCompleted else { return }
     smokeCompleted = true
-    backend?.stop()
     let report: [String: Any] = [
       "app": configuration.name, "success": success, "windowVisible": window?.isVisible ?? false,
       "sourceCommit": configuration.sourceCommit,

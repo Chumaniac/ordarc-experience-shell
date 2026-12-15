@@ -17,30 +17,31 @@ final class LocalWebServer {
   private(set) var port: UInt16 = 0
   init(root: URL) { self.root = root.resolvingSymlinksInPath().standardizedFileURL }
 
-  func response(method: String, target: String, host: String) -> (Int, String, Data) {
-    guard method == "GET" || method == "HEAD" else { return (405, "text/plain", Data()) }
-    guard host == "127.0.0.1:\(port)" else { return (403, "text/plain", Data()) }
+  func response(method: String, target: String, host: String) -> (Int, String, Data, Int) {
+    guard method == "GET" || method == "HEAD" else { return (405, "text/plain", Data(), 0) }
+    guard host == "127.0.0.1:\(port)" else { return (403, "text/plain", Data(), 0) }
     let raw = String(
       target.split(separator: "?", maxSplits: 1, omittingEmptySubsequences: false)[0])
     guard let path = raw.removingPercentEncoding, path.hasPrefix("/"),
       !path.contains("\\"), !path.contains("\0"),
       !path.split(separator: "/").contains(where: { $0.hasPrefix(".") })
     else {
-      return (400, "text/plain", Data())
+      return (400, "text/plain", Data(), 0)
     }
     let file = root.appendingPathComponent(path == "/" ? "index.html" : String(path.dropFirst()))
       .standardizedFileURL
     guard file.path.hasPrefix(root.path + "/"), file.resolvingSymlinksInPath().path == file.path,
       let values = try? file.resourceValues(forKeys: [.isRegularFileKey, .fileSizeKey]),
       values.isRegularFile == true, (values.fileSize ?? Int.max) <= 8 * 1024 * 1024
-    else { return (404, "text/plain", Data()) }
+    else { return (404, "text/plain", Data(), 0) }
     let fd = Darwin.open(file.path, O_RDONLY | O_NOFOLLOW)
-    guard fd >= 0 else { return (404, "text/plain", Data()) }
+    guard fd >= 0 else { return (404, "text/plain", Data(), 0) }
     let stream = FileHandle(fileDescriptor: fd, closeOnDealloc: true)
     defer { try? stream.close() }
-    guard let bytes = try? stream.read(upToCount: 8 * 1024 * 1024 + 1),
-      bytes.count <= 8 * 1024 * 1024
-    else { return (404, "text/plain", Data()) }
+    var info = stat()
+    guard fstat(fd, &info) == 0, (info.st_mode & S_IFMT) == S_IFREG,
+      info.st_size >= 0, info.st_size <= 8 * 1024 * 1024
+    else { return (404, "text/plain", Data(), 0) }
     let mime =
       [
         "html": "text/html; charset=utf-8", "js": "text/javascript; charset=utf-8",
@@ -48,7 +49,11 @@ final class LocalWebServer {
         "png": "image/png", "jpg": "image/jpeg", "woff2": "font/woff2",
         "txt": "text/plain; charset=utf-8",
       ][file.pathExtension] ?? "application/octet-stream"
-    return (200, mime, bytes)
+    let length = Int(info.st_size)
+    if method == "HEAD" || length == 0 { return (200, mime, Data(), length) }
+    guard let bytes = try? stream.read(upToCount: length + 1), bytes.count == length
+    else { return (404, "text/plain", Data(), 0) }
+    return (200, mime, bytes, length)
   }
 
   func start(port requested: UInt16) throws -> UInt16 {
@@ -126,17 +131,20 @@ final class LocalWebServer {
       .trimmingCharacters(in: .whitespaces) ?? ""
     let result = response(method: String(line[0]), target: String(line[1]), host: host)
     let headers =
-      "HTTP/1.1 \(result.0) \(result.0 == 200 ? "OK" : "Unavailable")\r\nContent-Type: \(result.1)\r\nContent-Length: \(result.2.count)\r\nConnection: close\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\nCross-Origin-Resource-Policy: same-origin\r\nContent-Security-Policy: default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'\r\n\r\n"
-    var output = Data(headers.utf8)
-    if line[0] != "HEAD" { output.append(result.2) }
-    output.withUnsafeBytes { bytes in
-      var offset = 0
-      while offset < bytes.count {
-        if ProcessInfo.processInfo.systemUptime - started > 12 { break }
-        let sent = send(fd, bytes.baseAddress!.advanced(by: offset), bytes.count - offset, 0)
-        if sent <= 0 { break }
-        offset += sent
+      "HTTP/1.1 \(result.0) \(result.0 == 200 ? "OK" : "Unavailable")\r\nContent-Type: \(result.1)\r\nContent-Length: \(result.3)\r\nConnection: close\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\nCross-Origin-Resource-Policy: same-origin\r\nContent-Security-Policy: default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'\r\n\r\n"
+    // Send the original buffer directly instead of copying the entire asset into the headers.
+    for part in [Data(headers.utf8), result.2] {
+      let complete = part.withUnsafeBytes { bytes -> Bool in
+        var offset = 0
+        while offset < bytes.count {
+          guard ProcessInfo.processInfo.systemUptime - started <= 12 else { return false }
+          let sent = send(fd, bytes.baseAddress!.advanced(by: offset), bytes.count - offset, 0)
+          guard sent > 0 else { return false }
+          offset += sent
+        }
+        return true
       }
+      if !complete { return }
     }
   }
   func stop() {

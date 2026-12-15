@@ -23,7 +23,7 @@ def main():
     dirty = bool(subprocess.check_output(['git','status','--porcelain'],cwd=ROOT,text=True).strip())
     if dirty and not args.preview:
         raise SystemExit('CLEAN_SOURCE_REQUIRED; use --preview only for local review')
-    if (config.get('version') != 1 or config.get('mode') not in {'static', 'process'}
+    if (config.get('version') != 1 or config.get('mode') != 'static'
             or not isinstance(config.get('name'), str) or not re.fullmatch(r'[\w .-]{1,60}', config['name'])
             or config['name'].startswith('.') or config['name'].endswith(' ')
             or not re.fullmatch(r'[A-Za-z][A-Za-z0-9-]*(?:\.[A-Za-z0-9-]+){2,}', config.get('identifier', ''))
@@ -31,33 +31,20 @@ def main():
         raise SystemExit('APPLICATION_PROFILE_INVALID')
     if not isinstance(config.get('mark'), str) or not 1 <= len(config['mark']) <= 3 or '\n' in config['mark']:
         raise SystemExit('APPLICATION_PROFILE_INVALID')
-    if config['mode'] == 'process':
-        launch = config.get('launch')
-        if (not isinstance(launch, dict) or not isinstance(launch.get('executable'), str)
-                or not isinstance(launch.get('arguments'), list) or len(launch['arguments']) > 64
-                or not all(isinstance(value, str) and len(value) <= 4096 for value in launch['arguments'])
-                or not isinstance(launch.get('workingDirectory'), str)
-                or not isinstance(launch.get('healthPath'), str) or not isinstance(launch.get('healthMarker'), str)
-                or not 1 <= len(launch['healthMarker']) <= 128
-                or type(launch.get('stopOnQuit')) is not bool
-                or type(config.get('smokePort')) is not int or not 1024 <= config['smokePort'] <= 65535
-                or config['smokePort'] == config['port']):
-            raise SystemExit('APPLICATION_PROFILE_INVALID')
     output = args.output.expanduser().absolute()
     output.mkdir(parents=True, exist_ok=True)
     destination = output / (config['name'] + '.app')
     if destination.exists():
         raise SystemExit('APPLICATION_ALREADY_EXISTS; choose a new build directory')
-    needs_assets = config['mode'] == 'static' or 'assets' in config
     relative = Path(config.get('assets', 'dist'))
     if relative.is_absolute() or '..' in relative.parts:
         raise SystemExit('FRONTEND_ASSET_INVALID')
     ui = ROOT / relative
-    if needs_assets and not (ui / 'index.html').is_file():
+    if not (ui / 'index.html').is_file():
         raise SystemExit('FRONTEND_BUILD_REQUIRED; run npm run build first')
-    if needs_assets and ui.is_symlink():
+    if ui.is_symlink():
         raise SystemExit('FRONTEND_ASSET_INVALID')
-    paths = list(ui.rglob('*')) if needs_assets and ui.is_dir() else []
+    paths = list(ui.rglob('*'))
     files = [path for path in paths if path.is_file()]
     allowed = {'.html', '.js', '.css', '.svg', '.png', '.jpg', '.webp', '.woff2', '.txt', '.json', '.ico'}
     if (len(files) > 512 or sum(path.stat().st_size for path in files) > 32 * 1024 * 1024
@@ -79,23 +66,13 @@ def main():
                 'NSAppTransportSecurity': {'NSAllowsLocalNetworking': True}}
         (app / 'Contents/Info.plist').write_bytes(plistlib.dumps(info))
         installed = {**config, 'includesWorkingTreeChanges': dirty, 'sourceCommit': subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()}
-        def resolve(value):
-            if isinstance(value, str):
-                for token, replacement in {'{{REPO}}': str(ROOT), '{{PYTHON}}': str(ROOT/'.venv/bin/python'), '{{HOME}}': str(Path.home()), '{{NODE}}': shutil.which('node') or ''}.items():
-                    value = value.replace(token, replacement)
-                return value
-            if isinstance(value, list): return [resolve(item) for item in value]
-            if isinstance(value, dict): return {key: resolve(item) for key, item in value.items()}
-            return value
-        installed = resolve(installed)
         (resources / 'app.json').write_text(json.dumps(installed, indent=2))
-        if needs_assets:
-            shutil.copytree(ROOT / config.get('assets', 'dist'), resources / 'ui')
+        shutil.copytree(ui, resources / 'ui')
         architecture = platform.machine()
         if architecture not in {'arm64', 'x86_64'}:
             raise SystemExit('MACOS_ARCHITECTURE_UNSUPPORTED')
         subprocess.run(['xcrun','swiftc','-swift-version','5','-target',architecture+'-apple-macosx13.0','-O','-o',str(binary),
-                        str(ROOT/'desktop/LocalWebServer.swift'),str(ROOT/'desktop/BackendRuntime.swift'),str(ROOT/'desktop/main.swift')],check=True)
+                        str(ROOT/'desktop/LocalWebServer.swift'),str(ROOT/'desktop/main.swift')],check=True)
         iconset = staging / 'AppIcon.iconset'
         subprocess.run([str(binary),'--render-icon',str(iconset)],check=True)
         subprocess.run(['iconutil','-c','icns',str(iconset),'-o',str(resources/'AppIcon.icns')],check=True)
