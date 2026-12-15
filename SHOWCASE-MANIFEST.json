@@ -3,10 +3,10 @@
   "product": "Ordarc experience shell",
   "scope": "presentation-only",
   "license": "MIT",
-  "sourceCommit": "8c7d05511d653cb45150f039de1c86ee50cf1245",
+  "sourceCommit": "729f72d77b3b8130fd9b3fdd0b14b1664f1241f4",
   "includesWorkingTreeChanges": false,
   "manifestSelfExcluded": true,
-  "sourceTreeSha256": "6fed5dc55bcde5c09d371679e4662878d3dcf9ccf61b9529b11d9bb4d520f73b",
+  "sourceTreeSha256": "e25fa96bb187286921f740176331ea00e9ecd5b18b4e47abd4dde1d28d69c632",
   "files": [
     {
       "path": ".github/workflows/check.yml",
@@ -35,8 +35,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 4195,
-      "sha256": "be81fa43b319ef635c6c154990754b4167c1b66be349903db5b8e735dd18cf6e"
+      "bytes": 4332,
+      "sha256": "17c3be2816e05befbb35927cd2ad36ade286dab7a78b5410656984a6f647d3de"
     },
     {
       "path": "demo-summary.ts",
@@ -45,13 +45,13 @@
     },
     {
       "path": "demo.css",
-      "bytes": 20137,
-      "sha256": "4de0a3fa34638ca29a7ddf584b8d29b066f0b1d9f42b7a4cbbd912b0c597a591"
+      "bytes": 20046,
+      "sha256": "4783ee28dd255eaf507c18ad0092d5d9376e8711ec524fd0b2f3bf27153343db"
     },
     {
       "path": "demo.tsx",
-      "bytes": 31884,
-      "sha256": "551ee33acdc01fe3c9faa7adcd5d5042bbda7b583c67a2bada2639a124c3bb63"
+      "bytes": 31834,
+      "sha256": "1a4fc42e51bebc496129f9c6b2b8fb583bd58a2de2c1b0d659e31774bd124a56"
     },
     {
       "path": "desktop/BackendRuntime.swift",
@@ -60,13 +60,13 @@
     },
     {
       "path": "desktop/LocalWebServer.swift",
-      "bytes": 6651,
-      "sha256": "d665b3737a099df6a1ed2a108a5b68fe4f93b1e59774169869aa3adb6559731c"
+      "bytes": 7144,
+      "sha256": "0b13b44df64cfbf399f917ab85b841ca9f3a5f7d0541e645657f98925d56f3cb"
     },
     {
       "path": "desktop/README.md",
-      "bytes": 1475,
-      "sha256": "c09898dd7e1109c58556acab17241aac4093c9fcd8d60ae4d144bd381c78f6c5"
+      "bytes": 1611,
+      "sha256": "4a720c679600c85125f49285d53beb17f58648eb36a200ac92ad06140c117298"
     },
     {
       "path": "desktop/app.json",
@@ -75,13 +75,13 @@
     },
     {
       "path": "desktop/build_app.py",
-      "bytes": 6643,
-      "sha256": "caadb7ee34f3f0e0e32d26904a500edb4bc75a636af60dd227ac6f63849f226c"
+      "bytes": 4886,
+      "sha256": "cf5cf77e434c795f688796514686234f8b7efa2cfbbe8113e81da4280fe0caf3"
     },
     {
       "path": "desktop/main.swift",
-      "bytes": 19616,
-      "sha256": "a52a464d44be46fa514986fe0503fe7b504a2d7316bed96fb6eecd4b21c1c97b"
+      "bytes": 17572,
+      "sha256": "ee88382479689fff0aeebb61cb904585ea2c43c50a8c330a04c11a9726074cc2"
     },
     {
       "path": "desktop/tests/BackendTests.swift",
@@ -90,8 +90,8 @@
     },
     {
       "path": "desktop/tests/ServerTests.swift",
-      "bytes": 2414,
-      "sha256": "516c26f14ba0850ee07678b971a42f8f1c8756c1fe46b464720428ea72c72ed5"
+      "bytes": 2565,
+      "sha256": "e663524c5db9d5546f91ca503043641b3e71788e9c9b295714bc190d5f0ab907"
     },
     {
       "path": "desktop/tests/backend_fixture.py",
