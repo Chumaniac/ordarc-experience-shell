@@ -4,7 +4,7 @@ import { createRoot } from "react-dom/client";
 import "./src/styles.css";
 import "./demo.css";
 const brandMark = new URL("./src/ordarc.svg", import.meta.url).href;
-import { summarizeNote } from "./demo-summary";
+import { summarizeNote, searchNotes } from "./demo-summary";
 type Note = {
   id: string;
   title: string;
@@ -180,6 +180,9 @@ const SummaryBlock = React.memo(function SummaryBlock({lines, list}: {lines: str
   (before.lines.length === after.lines.length && before.lines.every((line, i) => line === after.lines[i]))));
 
 function Demo() {
+  const [deleted, setDeleted] = useState<{note: Note; index:number} | null>(null);
+  const search = useRef<HTMLInputElement>(null);
+  const body = useRef<HTMLTextAreaElement>(null);
   const [compared, setCompared] = useState<Note["versions"][number] | null>(null);
   const [initial] = useState(() => read()),
     [items, setItems] = useState(initial.items),
@@ -232,7 +235,7 @@ function Demo() {
     commitDraft(next);
   }
   const summary = useMemo(() => summarizeNote(draft.notes), [draft.notes]);
-  const matches = useMemo(() => items.filter(n => (n.title + n.kind).includes(query)), [items, query]);
+  const matches = useMemo(() => searchNotes(items, query), [items, query]);
   const canLeave = () =>
     !dirty || window.confirm("当前编辑尚未保存，放弃这些修改？");
   const edit = (patch: Partial<Note>) => {
@@ -245,13 +248,19 @@ function Demo() {
     setDirty(true);
     requestAnimationFrame(() => document.getElementById('record-title')?.focus());
   }
-  const open = (n: Note) => {
+  const open = (n: Note, hit: RegExpExecArray | null) => {
     if (canLeave()) {
       setDraft(structuredClone(n));
       setDirty(false);
       setMessage("已打开本机记录。");
       setRecordsExpanded(false);
-      requestAnimationFrame(() => document.getElementById("record-title")?.focus());
+      requestAnimationFrame(() => {
+        if (hit && body.current) {
+          const start = n.notes.slice(0, hit.index).replace(/\r\n/g, "\n").length;
+          body.current.focus();
+          body.current.setSelectionRange(start, start + hit[0].length);
+        } else document.getElementById("record-title")?.focus();
+      });
     }
   };
   const persist = (next: Note[]) => {
@@ -266,6 +275,20 @@ function Demo() {
     localStorage.setItem(key, data);
     setItems(next);
   };
+  function undoDelete() {
+    if (!deleted) return;
+    try {
+      if (items.length >= noteLimit || items.some(n => n.id === deleted.note.id))
+        throw Error("记录已满或同一编号已恢复，请检查本机记录。");
+      const next = items.slice();
+      next.splice(deleted.index, 0, deleted.note);
+      persist(next);
+      setDeleted(null);
+      setMessage("已恢复上次保存的版本，当前草稿未改动。");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "恢复失败，请重试。");
+    }
+  }
   function save() {
     try {
       if (!draft.title.trim() || !draft.notes.trim())
@@ -295,9 +318,15 @@ function Demo() {
   }
   useEffect(() => {
     const handleSave = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "s") {
+      if (event.isComposing || event.altKey || event.shiftKey || !(event.metaKey || event.ctrlKey)) return;
+      const key = event.key.toLowerCase();
+      if (key === "s") {
         event.preventDefault();
-        save();
+        if (dirty && !event.repeat) save();
+      } else if (key === "k") {
+        event.preventDefault();
+        setRecordsExpanded(true);
+        requestAnimationFrame(() => { search.current?.focus(); search.current?.select(); });
       }
     };
     window.addEventListener("keydown", handleSave);
@@ -399,25 +428,38 @@ function Demo() {
             <button className="records-toggle" type="button" hidden={!compact} aria-expanded={recordsExpanded} aria-controls="record-browser" onClick={() => setRecordsExpanded(!recordsExpanded)}>记录与搜索（{items.length}）</button>
             <div id="record-browser" className="record-browser" hidden={compact && !recordsExpanded}>
             <label>
-              搜索记录
-              <input
+              <span className="search-caption">搜索记录 <kbd>Ctrl / ⌘ K</kbd></span>
+              <input ref={search} type="search" aria-label="搜索记录" aria-keyshortcuts="Control+k Meta+k"
+                onKeyDown={e => {
+                  if (e.nativeEvent.isComposing) return;
+                  if (e.key === "Escape") { e.preventDefault(); setQuery(""); }
+                  if (e.key === "Enter" && matches[0]) {
+                    e.preventDefault();
+                    open(matches[0].note, matches[0].hit);
+                  }
+                }}
                 value={query}
                 maxLength={100}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="按标题或栏目查找"
+                placeholder="标题、栏目或正文"
               />
             </label>
-            <p className="muted">{items.length} / 50 条记录</p>
+            <p className="muted" role="status">{query.trim() ? "找到 " + matches.length + " 条 · 回车打开首条" : items.length + " / 50 条记录"}</p>
             <div className="sidebar-records">
-            {matches.map((n) => (
+            {matches.map(({note:n, hit}) => (
                 <button
                   className={
                     "record-item" + (n.id === draft.id ? " selected" : "")
                   }
                   key={n.id}
-                  onClick={() => open(n)}
+                  onClick={() => open(n, hit)}
                 >
                   <strong>{n.title}</strong>
+                  {hit && <span className="excerpt">
+                    {hit.index > 12 && "…"}{n.notes.slice(Math.max(0,hit.index-12),hit.index)}
+                    <mark>{hit[0]}</mark>{n.notes.slice(hit.index+hit[0].length,hit.index+hit[0].length+20)}
+                    {hit.index+hit[0].length+20 < n.notes.length && "…"}
+                  </span>}
                   <small>
                     {n.kind} · {new Date(n.at).toLocaleDateString("zh-CN")}
                   </small>
@@ -437,7 +479,14 @@ function Demo() {
             : <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>}</button></header>
           <main id="content" tabIndex={-1}>
 
-          <section className="note-purpose" aria-label="页面用途"><p>写下一份阅读或研习记录：标题、栏目和正文。保存后可以搜索、回看旧版本，并导出备份。</p><p>记录只保存在本机，不需要账号，也不会上传。这里只整理文字，命盘和问事在 Ordarc 正式工作台。</p></section>
+          <section className="note-purpose" aria-label="页面用途">
+            <p>记录仅保存在当前浏览器。换设备前请先备份。</p>
+            <span>命盘和问事请使用 Ordarc 正式工作台。</span>
+          </section>
+          {deleted && <div className="undo-bar">
+            <span role="status">已删除「{deleted.note.title}」。刷新或再次删除前可恢复已保存版本。</span>
+            <button id="undo-delete" onClick={undoDelete}>撤销删除</button>
+          </div>}
           <div className="note-desk"><section className="note-editor" aria-label="编辑记录">
             <div className="editor-heading">
               <h1 id="record-title" tabIndex={-1}>{draft.title || "新记录"}</h1>
@@ -467,7 +516,7 @@ function Demo() {
             </div>
             <label>
               记录正文
-              <textarea
+              <textarea ref={body}
                 aria-label="记录正文"
                 aria-describedby="note-length"
                 rows={12}
@@ -541,7 +590,9 @@ function Demo() {
                   onClick={() => {
                     if (window.confirm(dirty ? "删除这条本机记录并放弃未保存的编辑？" : "删除这条本机记录？建议先导出备份。")) {
                       try {
+                        const index = items.findIndex(n=>n.id===draft.id);
                         persist(items.filter((n) => n.id !== draft.id));
+                        setDeleted({note:items[index]!,index});
                         setDraft(blank());
                         setDirty(false);
                         setMessage("记录已删除。");

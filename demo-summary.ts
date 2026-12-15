@@ -34,3 +34,15 @@ export function summarizeNote(text: string): NoteSummary {
   }
   return result;
 }
+
+
+// Search saved text only. Keep offsets in the original UTF-16 string for textarea selection.
+export function searchNotes<T extends {title:string;kind:string;notes:string}>(items:T[], query:string) {
+  const term = query.trim();
+  if (!term) return items.map(note => ({note, hit:null}));
+  const literal = new RegExp(term.replace(/[.*+?^$}{()|[\]\\]/g, "\\$&"), "iu");
+  return items.flatMap(note => {
+    const hit = literal.exec(note.notes);
+    return hit || literal.test(note.title) || literal.test(note.kind) ? [{note,hit}] : [];
+  });
+}

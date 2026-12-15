@@ -71,3 +71,10 @@ assert.deepEqual(summarizeNote("材料：甲\r\n\r\n观察：乙\r\n下一步：
 assert.equal(summarizeNote("a".repeat(20000)).paragraphs.length, 1);
 for (const value of [null, undefined, 3, ["a"], {}]) assert.throws(() => summarizeNote(value));
 console.log("PASS: 500 seeded notes keep every line once, in order, with any line ending");
+
+import { searchNotes } from "../demo-summary.ts";
+const notes = [{title:"A",kind:"研习",notes:"🍂 [a].* 阅读"}];
+assert.equal(searchNotes(notes, " [A].* ")[0].hit.index, 3);
+assert.equal(searchNotes(notes, "研习")[0].hit, null);
+assert.equal(searchNotes(notes, "(.*)").length, 0);
+assert.equal(searchNotes(notes, " ").length, 1);
