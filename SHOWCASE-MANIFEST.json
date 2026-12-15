@@ -3,10 +3,10 @@
   "product": "Ordarc experience shell",
   "scope": "presentation-only",
   "license": "MIT",
-  "sourceCommit": "06a63aba3f69f815756bdbf9affc85a58b6028de",
+  "sourceCommit": "7259a16b4d62c87c2b502b658578a87f7cce7999",
   "includesWorkingTreeChanges": false,
   "manifestSelfExcluded": true,
-  "sourceTreeSha256": "f8793ca390f1da6087da1fa8cc5447c01a25932a3b7c9f56f82c595aad2430ff",
+  "sourceTreeSha256": "42b74b39a74467028ec25c4e1917fadef9447a870aeb653745be23ccfa92f5c4",
   "files": [
     {
       "path": ".github/workflows/check.yml",
@@ -15,8 +15,8 @@
     },
     {
       "path": ".github/workflows/pages.yml",
-      "bytes": 1146,
-      "sha256": "506774e31fca4548b9187498f9d7398c1f6e22719623dbe4891b320c5e005b54"
+      "bytes": 1032,
+      "sha256": "cb47b79c803a1a7aaba27a920a23c60f06887aa9938ca56995347c601bdb1bb7"
     },
     {
       "path": ".github/workflows/showcase-release.yml",
@@ -35,8 +35,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 4500,
-      "sha256": "86a0028fbfca4ad47fce674ef81448d4301d6a62ff7add907e127bfcc309c094"
+      "bytes": 3982,
+      "sha256": "24815fbd424f2f0d9b414082246ff6795c79e919372ac5ff709c343d970a1e3d"
     },
     {
       "path": "demo-summary.ts",
@@ -50,8 +50,8 @@
     },
     {
       "path": "demo.tsx",
-      "bytes": 33193,
-      "sha256": "91fee2ec8da6b020d9658cb98c4d9bd30b55e79b96d6f2c25d4652577a3c566d"
+      "bytes": 33209,
+      "sha256": "c73b3a5fd659d4158279d54304cdc5b72d292bc1333e5b31dcef4cde52762499"
     },
     {
       "path": "desktop/BackendRuntime.swift",
@@ -65,8 +65,8 @@
     },
     {
       "path": "desktop/README.md",
-      "bytes": 1611,
-      "sha256": "4a720c679600c85125f49285d53beb17f58648eb36a200ac92ad06140c117298"
+      "bytes": 1858,
+      "sha256": "6501188892a1a771b0dd935b2b654cc2c313bdda60278526ae1fd69fc9cd9cf2"
     },
     {
       "path": "desktop/app.json",
@@ -110,8 +110,8 @@
     },
     {
       "path": "docs/preview/online.png",
-      "bytes": 107477,
-      "sha256": "8520945e0f1e36b07e2b33eb3857438ebe3f01d3476b7d3ed88eb4b332903f15"
+      "bytes": 76833,
+      "sha256": "1d9f8a066b7dbed849e583dac870a52cc5f40ffd39273a138e0ba5804d87e977"
     },
     {
       "path": "examples/consumer.html",
@@ -124,9 +124,14 @@
       "sha256": "5f46585570998a79993fb85b3a8bf9ec6a2b0383ea3c230387846b620f6eb3b5"
     },
     {
+      "path": "guide/index.html",
+      "bytes": 2799,
+      "sha256": "f769ae2707fb3dc76b90c4fad112cbe7a494065782de50a31284cf08d440bfcd"
+    },
+    {
       "path": "index.html",
-      "bytes": 648,
-      "sha256": "33afd881749e8e13a725902208b9eb6abb9dc3c2753f6c4466306a2ea6462d83"
+      "bytes": 667,
+      "sha256": "5c1b988d5dceeb350e630f6310c5ccc49b3bdb8f76a33c166e7166c584b60a4b"
     },
     {
       "path": "package-lock.json",
@@ -140,8 +145,8 @@
     },
     {
       "path": "scripts/provenance.mjs",
-      "bytes": 4613,
-      "sha256": "09062811691e29bd387b9522fb8e8a8560c30bd60aa46aaf565b9eaeb8431d9b"
+      "bytes": 4632,
+      "sha256": "d85996f7ce3b8da8863de6e3a14c5a58961f65eee559ce57b85c195e906dc0c0"
     },
     {
       "path": "scripts/test-summary.mjs",
