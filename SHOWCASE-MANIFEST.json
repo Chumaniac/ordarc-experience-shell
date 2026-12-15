@@ -3,10 +3,10 @@
   "product": "Ordarc experience shell",
   "scope": "presentation-only",
   "license": "MIT",
-  "sourceCommit": "053167d88f5a1ac44ac25e39786da3517fb0f0fe",
+  "sourceCommit": "c8229ee51ce49edbd8af4626eccf945916fb55f0",
   "includesWorkingTreeChanges": false,
   "manifestSelfExcluded": true,
-  "sourceTreeSha256": "f9fce3628d25ed420420f7cf0e34dbe54ade534865973129e135e3dc5dd01e8e",
+  "sourceTreeSha256": "c1fe0069ae9e52dcb326959b0a1fab2ad99a1223e28d3d5bd7d903520040fdac",
   "files": [
     {
       "path": ".github/workflows/check.yml",
@@ -50,8 +50,8 @@
     },
     {
       "path": "demo.tsx",
-      "bytes": 33209,
-      "sha256": "c73b3a5fd659d4158279d54304cdc5b72d292bc1333e5b31dcef4cde52762499"
+      "bytes": 34251,
+      "sha256": "949a436a3094da0f55299e96dc624f3bdc3bea6f98e38fe1994c32eed1735528"
     },
     {
       "path": "desktop/BackendRuntime.swift",
@@ -60,8 +60,8 @@
     },
     {
       "path": "desktop/LocalWebServer.swift",
-      "bytes": 7144,
-      "sha256": "0b13b44df64cfbf399f917ab85b841ca9f3a5f7d0541e645657f98925d56f3cb"
+      "bytes": 8058,
+      "sha256": "54661663754fc1664b57de6545304a8586fa41e5ef47e9feb4296e1c472f24f5"
     },
     {
       "path": "desktop/README.md",
@@ -80,8 +80,8 @@
     },
     {
       "path": "desktop/main.swift",
-      "bytes": 17572,
-      "sha256": "ee88382479689fff0aeebb61cb904585ea2c43c50a8c330a04c11a9726074cc2"
+      "bytes": 18033,
+      "sha256": "6ab32e7ea47637180c836f3f47431460966d807d0f5c06f2a4c8ad030c3e33e1"
     },
     {
       "path": "desktop/tests/BackendTests.swift",
@@ -90,8 +90,8 @@
     },
     {
       "path": "desktop/tests/ServerTests.swift",
-      "bytes": 2565,
-      "sha256": "e663524c5db9d5546f91ca503043641b3e71788e9c9b295714bc190d5f0ab907"
+      "bytes": 3902,
+      "sha256": "7442782984b31d1473a5f63821d51607fb2e9e81d2f0032fb65f9ee7f9751c55"
     },
     {
       "path": "desktop/tests/backend_fixture.py",
@@ -125,8 +125,8 @@
     },
     {
       "path": "guide/index.html",
-      "bytes": 5025,
-      "sha256": "374fee6bdb9abf193c8e31d1a769fb579d3d8812c58b2bf5503a8f3290d2b11d"
+      "bytes": 5802,
+      "sha256": "d4f92cac8e5590f43e23b4b60aaefcfe73d0fc2d852720306bcc5ef403416a2c"
     },
     {
       "path": "index.html",
