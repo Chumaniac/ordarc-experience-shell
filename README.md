@@ -1,27 +1,26 @@
 <img src="src/ordarc.svg" width="56" height="56" alt="" />
 
-# Ordarc
+# [Ordarc · 命盘与研习工作台](https://chumanic.com/)
 
-[![Build](https://github.com/Chumaniac/ordarc-experience-shell/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/Chumaniac/ordarc-experience-shell/actions/workflows/check.yml) [![License](https://img.shields.io/badge/license-MIT-555)](LICENSE)
+**[打开 chumanic.com](https://chumanic.com/)**　免登录。想先看看命盘长什么样，进入工作台后点「先看示例」即可。
 
-一个写阅读和研习记录的页面，外加一组可以在 React 项目里复用的页面组件（页头、导航、标签页、卡片和页脚）。记录保存在本机，可以搜索、回看旧版本、导出备份。
+| 你想做什么 | 从哪里开始 |
+| --- | --- |
+| 看一张命盘 | 在「命盘」里选八字、紫微斗数、西洋占星或印度占星，再点「新建命盘」。 |
+| 记录一个问题 | 进入「问事」，围绕具体问题记录资料和解读。 |
+| 回顾一次研习 | 从「记录」找回之前的内容，整理资料、判断依据与报告。 |
 
-**[在浏览器里试用 →](https://chumaniac.github.io/ordarc-experience-shell/)** · [Ordarc 正式工作台](https://chumanic.com/)
+记录默认保存在本机。换设备或清除网站数据前，请在工作台选择「备份与恢复」。
 
-试用页只整理文字。命盘和问事功能在正式工作台。页面跟随系统的浅色或深色外观，也可以用右上角的按钮切换；Ctrl/⌘ + S 保存。
+> **找以前的个人笔记？** 笔记工具已独立为 [拾页 Shiye Notes](https://chumaniac.github.io/shiye-notes/)。用原来的浏览器打开即可继续编辑、搜索和备份。[查看拾页源码](https://github.com/Chumaniac/shiye-notes)
 
-[![Ordarc 的记录编辑、记录列表与摘要界面](docs/preview/online.png)](https://chumaniac.github.io/ordarc-experience-shell/)
+## 这个仓库提供什么
 
-## 可以做什么
+这里提供 Ordarc 的开源界面组件，包括页头、导航、标签页、卡片和页脚。开发者可以用随附的文字记录示例查看交互效果。排盘、问事和报告请直接使用 [Ordarc 官网](https://chumanic.com/)，计算服务和正式站源码不包含在此仓库中。
 
-- 新建带标题、栏目和正文的记录，保存后在列表里按标题、栏目或正文查找。按 **Ctrl/⌘ + K** 搜索，回车打开首条并选中正文里的匹配文字，Esc 清空搜索。
-- 误删记录后，可以在刷新或再次删除前撤销最近一次删除。会恢复已保存的版本，保留当前新稿。
-- 正文里以「材料：」「观察：」「下一步：」开头的内容会自动归入摘要。
-- 修改正文后再保存，被替换的正文会保留下来（最近 10 次），可以对比，也可以载入为草稿。
-- 在正文上方点「材料」「观察」或「下一步」分条写笔记，提纲会跟着更新。选择「下载这篇记录」保留可重新打开的文件，或用「下载文字版」分享。换设备时，用「备份全部记录」带走已保存记录和历史版本。
-- 在自己的 React 项目里使用页头、导航、标签页、卡片和页脚组件。
+[![Ordarc 官网与拾页笔记入口](docs/preview/online.png)](https://chumanic.com/)
 
-## 在本机运行
+## 在本机运行组件示例
 
 需要 Node 20.19 及以上或 22.12 及以上。
 
@@ -69,7 +68,7 @@ import '@ordarc/experience-shell/styles.css'; // 可选
 | 使用组件 | React 18.3，能处理 TSX 的打包工具 |
 | Mac 窗口程序（可选） | 从源码构建，见 [desktop/README.md](desktop/README.md) |
 
-## 数据保存在哪里
+## 本机组件示例的数据
 
 记录和外观设置保存在当前浏览器里，不上传。最多保存 50 条记录，合计最多 500 万个字符，单条正文最多 20,000 字。单条导入文件上限为 2 MiB。
 
@@ -77,9 +76,9 @@ import '@ordarc/experience-shell/styles.css'; // 可选
 
 清除浏览器数据前，先备份记录。未保存的草稿可单独导出 JSON。
 
-## 恢复记录
+## 恢复本机示例记录
 
-用「导入记录」打开本页导出的 JSON。单条记录作为草稿打开。恢复整份备份前可预览新增的记录，已有记录会保留。
+用「打开记录文件」打开本页导出的 JSON。单条记录作为草稿打开。恢复整份备份前可预览新增的记录，已有记录会保留。
 
 命盘和问事备份请在[正式工作台](https://chumanic.com/)恢复。
 

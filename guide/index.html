@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="打开 Ordarc，免登录排命盘、记录问题、整理研习报告。旧版个人笔记已迁至拾页。">
+  <title>Ordarc · 命盘与研习工作台</title>
+  <link rel="canonical" href="https://chumanic.com/">
+  <link rel="icon" href="./ordarc.svg">
+  <style>
+    *{box-sizing:border-box}
+    :root{--bg:#f7f6f2;--ink:#272625;--muted:#625f59;--rule:#d6d2ca;--accent:#805a26}
+    @media(prefers-color-scheme:dark){:root{--bg:#1d1c1a;--ink:#f5f2eb;--muted:#c7c2b8;--rule:#47443e;--accent:#eac384}}
+    body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 system-ui,"PingFang SC",sans-serif}
+    main{max-width:960px;margin:auto;padding:clamp(24px,6vw,80px) clamp(20px,5vw,64px)}
+    header{display:flex;align-items:center;gap:12px;font-size:22px;letter-spacing:-.03em;font-weight:650}
+    h1{margin:56px 0 16px;font-size:clamp(30px,4vw,48px);line-height:1.3;letter-spacing:-.03em}
+    p{margin:8px 0;color:var(--muted);max-width:40em}
+    a{color:var(--accent);text-underline-offset:4px;font-weight:600;display:inline-flex;align-items:center;min-height:44px}
+    a:focus-visible{outline:3px solid var(--accent);outline-offset:5px}
+    a:hover{text-decoration-thickness:2px}
+    .open{background:var(--ink);color:var(--bg);border-radius:8px;padding:12px 24px;margin:16px 0 8px;text-decoration:none}
+    .open:hover{background:var(--accent)}
+    small{display:block;color:var(--muted)}
+    section{border-top:1px solid var(--rule);margin-top:48px;padding-top:32px}
+    @media(max-width:620px){h1{margin-top:36px;font-size:clamp(24px,7vw,30px);text-wrap:balance}h1 span{display:block}.sep{display:none}}
+    h2{font-size:21px;margin:0 0 8px}
+  </style>
+</head>
+<body>
+<main>
+  <header><img src="./ordarc.svg" width="40" height="40" alt="">Ordarc</header>
+  <h1>排命盘、记录问题<span class="sep">、</span><span>整理研习报告</span></h1>
+  <p>想了解八字、紫微斗数或西洋占星？打开工作台，点「先看示例」熟悉命盘。也可以从一个具体问题开始，记录自己的解读，之后再回看。</p>
+  <a class="open" href="https://chumanic.com/">打开 Ordarc 工作台　↗</a>
+  <small>chumanic.com · 免登录，记录默认保存在本机</small>
+  <section>
+    <h2>以前在这里写过笔记？</h2>
+    <p>个人笔记已独立为「拾页」。用原来的浏览器打开，就能继续查看之前保存在这里的笔记。换设备前，请先在拾页里备份。</p>
+    <a href="https://chumaniac.github.io/shiye-notes/">打开拾页，继续写笔记 →</a>
+  </section>
+</main>
+</body>
+</html>
