@@ -27,6 +27,10 @@
     a:hover{text-decoration:underline}
     a:focus-visible{outline:3px solid var(--accent);outline-offset:5px}
     .open{padding:12px 24px;margin:28px 0 12px;gap:24px;background:var(--ink);color:var(--bg);border-radius:8px}
+    details{margin-top:16px;color:var(--muted);font-size:14px}
+    summary{cursor:pointer;color:var(--accent);font-weight:600;min-height:44px;line-height:44px}
+    summary:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+    .intro details p{margin:0;font-size:14px}
     .open:hover{background:var(--accent);text-decoration:none}
     small{display:block;font-size:13px}
     .dial{width:100%;max-width:432px;justify-self:center;display:block}
@@ -38,7 +42,9 @@
       .intro{grid-template-columns:1fr;padding:32px 0;gap:24px}
       .intro p{margin-top:16px;font-size:15px}
       .dial{max-width:260px}
-      .open{margin-top:24px}
+      .open{margin-top:24px;width:100%;justify-content:space-between;gap:8px}
+      .intro>*{min-width:0}
+      header{flex-wrap:wrap}
       .notes{padding-top:24px;gap:8px}
       .notes a{margin:0}
     }
@@ -47,14 +53,18 @@
 <body>
 <main>
   <header><img src="./ordarc.svg" width="40" height="40" alt="">Ordarc
-    <a href="https://chumanic.com/">chumanic.com ↗</a>
+    <a href="https://chumanic.com/">chumanic.com <span aria-hidden="true">↗</span></a>
   </header>
   <section class="intro">
     <div>
       <h1>排命盘，记解读<br>整理研习报告</h1>
       <p>选择八字、紫微斗数、西洋占星或印度占星。新建命盘后，可以围绕一个问题记录判断依据，留待日后回看。</p>
       <a class="open" href="https://chumanic.com/">打开 Ordarc 工作台 <span aria-hidden="true">↗</span></a>
-      <small>免登录，记录保存在本机。初次使用可选「先看示例」。</small>
+      <small>免登录。第一次使用，可先点「先看示例」。</small>
+      <details>
+        <summary>换设备后，怎样找回记录？</summary>
+        <p>记录保存在当前浏览器。换设备或清理浏览器前，请在工作台的「备份与恢复」中导出记录，再到新设备导入备份。以前写的个人笔记请在原浏览器打开下方的「拾页」。</p>
+      </details>
     </div>
     <svg class="dial" viewBox="-220 -220 440 440" aria-hidden="true" fill="none" stroke="#d9bc86">
       <circle r="212" stroke="currentColor" opacity=".18"/>
@@ -82,7 +92,7 @@
   </section>
   <section class="notes">
     <div><h2>拾页 · 个人笔记</h2><p>摘录、整理提纲、对比旧稿。用原来的浏览器打开，可继续编辑以前的笔记。</p></div>
-    <a href="https://chumaniac.github.io/shiye-notes/">打开拾页，继续写笔记 →</a>
+    <a href="https://chumaniac.github.io/shiye-notes/">打开拾页，继续写笔记 <span aria-hidden="true">→</span></a>
   </section>
 </main>
 </body>
