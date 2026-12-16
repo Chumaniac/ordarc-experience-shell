@@ -81,6 +81,18 @@
     .transfer details{margin:0}
     .transfer details[open]{padding-bottom:12px}
     .transfer:target{outline:1px solid var(--accent)}
+    .intro h1{letter-spacing:.035em;line-height:1.4}
+    .intro .open{transition:background .16s ease;text-decoration:none}
+    .start h2,.notes h2{font:600 24px/1.5 "Songti SC",serif}
+    .start li{position:relative;padding:20px 0 8px 48px}
+    .start li::before{position:absolute;left:0;top:17px;font-size:26px}
+    .start li strong{font-size:17px}
+    .start p{line-height:1.9}
+    .checklist{counter-reset:done}
+    .checklist label:has(:checked){counter-increment:done}
+    .checklist::after{content:"已核对 " counter(done) " / 3";font-variant-numeric:tabular-nums;color:var(--accent)}
+    .checklist label:has(:checked){color:var(--accent)}
+    .transfer{padding:8px 24px;border:1px solid var(--rule)}
     @media(max-width:740px){
       main{padding-inline:16px}
       header{gap:8px;padding:12px 0}
@@ -107,8 +119,8 @@
   <section class="intro">
     <div>
       <span class="eyebrow">命盘与研习工作台</span>
-      <h1>排命盘，记解读<br>整理研习报告</h1>
-      <p>支持八字、紫微斗数、西洋占星和印度占星。把每次的判断和依据留在命盘旁，随时回来对照。</p>
+      <h1>从排盘到解读，<br>写下研习笔记</h1>
+      <p>选择八字、紫微斗数、西洋占星或印度占星。在命盘旁记下问题与判断，整理成一份研习报告。</p>
       <a class="open" href="https://chumanic.com/">打开 Ordarc 工作台 <span aria-hidden="true">↗</span></a>
       <small>免登录。第一次使用，可先点「先看示例」。</small>
 
@@ -119,15 +131,17 @@
       <circle r="200" fill="#202a2c" stroke-width="2"/>
       <circle r="190" stroke-width="6" pathLength="360" stroke-dasharray=".6 2.4"/>
       <circle r="177"/><circle r="148"/><circle r="144" opacity=".5"/>
-      <g id="sector" opacity=".75">
+      <g transform="rotate(-15)"><g id="sector" opacity=".75">
         <path d="M0-195V-148M-3-182H3M74-128.2 88.5-153.3"/>
         <path d="M0-144V-66M72-124.7 33-57.2" opacity=".35"/>
-        <path d="M0-172 3-163 0-154-3-163Z" fill="#d9bc86" transform="rotate(15)"/>
+
       </g>
       <use href="#sector" transform="rotate(60)"/><use href="#sector" transform="rotate(120)"/>
       <use href="#sector" transform="rotate(180)"/><use href="#sector" transform="rotate(240)"/>
       <use href="#sector" transform="rotate(300)"/>
       <circle r="112" stroke-dasharray="2 5"/><circle r="66"/>
+      </g>
+      <g font-family="serif" font-size="17" text-anchor="middle" fill="#efdaa8" stroke="none"><text x="0.0" y="-154.0">子</text><text x="80.0" y="-132.6">丑</text><text x="138.6" y="-74.0">寅</text><text x="160.0" y="6.0">卯</text><text x="138.6" y="86.0">辰</text><text x="80.0" y="144.6">巳</text><text x="0.0" y="166.0">午</text><text x="-80.0" y="144.6">未</text><text x="-138.6" y="86.0">申</text><text x="-160.0" y="6.0">酉</text><text x="-138.6" y="-74.0">戌</text><text x="-80.0" y="-132.6">亥</text></g>
       <ellipse rx="139" ry="49" transform="rotate(-32)" opacity=".72"/>
       <ellipse rx="139" ry="49" transform="rotate(32)" opacity=".72"/>
       <g transform="rotate(23)" fill="#f5dfb5">
