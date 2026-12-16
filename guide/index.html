@@ -77,6 +77,10 @@
     .start li strong{font-size:17px}
     .start p{line-height:1.9}
     .transfer p{margin:8px 0 16px}
+    .backup-link{display:inline-flex;align-items:center;min-height:44px;color:var(--accent);text-decoration:underline;text-underline-offset:4px}
+    .transfer details{margin-top:16px}
+    .transfer summary{cursor:pointer;padding:12px 0}
+    .transfer a:focus-visible,.transfer summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
     .checklist{counter-reset:done}
     .checklist label{background:var(--bg);border-color:transparent}
     .checklist label:focus-within{outline:2px solid var(--accent);outline-offset:2px}
@@ -131,12 +135,17 @@
   <section class="transfer" id="transfer" aria-labelledby="transfer-heading">
     <h2 id="transfer-heading">换机前，先备份记录</h2>
     <p>记录保存在当前浏览器。请在新设备上核对完再删除原件。下方勾选只用来记进度。</p>
+    <a class="backup-link" href="https://chumanic.com/library#backup-tools" target="_blank" rel="noopener noreferrer">打开备份与恢复（新标签页）</a>
     <div class="checklist">
-      <label><input type="checkbox" autocomplete="off">在旧设备打开「备份与恢复」，导出记录</label>
-      <label><input type="checkbox" autocomplete="off">把文件复制到新设备，在工作台导入</label>
+      <label><input type="checkbox" autocomplete="off">在旧设备导出整库资料，确认文件已下载</label>
+      <label><input type="checkbox" autocomplete="off">在新设备选择整库备份，核对预览后确认恢复</label>
       <label><input type="checkbox" autocomplete="off">核对记录数量，打开最近一份报告检查内容</label>
       <strong class="done">已勾完三项。请妥善保留备份文件。</strong>
     </div>
+    <details>
+      <summary>只需要带走一份命盘？</summary>
+      <p>打开命盘，点「导出备份」。到新设备的「我的记录」里导入命盘备份。要保留其他命盘、问事和分析资料，请改用整库备份。</p>
+    </details>
   </section>
   <section class="notes">
     <div><h2>拾页 · 个人笔记</h2><p>摘录、整理提纲、对比旧稿。用原来的浏览器打开，可继续编辑以前的笔记。</p></div>
