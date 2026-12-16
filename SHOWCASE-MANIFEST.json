@@ -3,10 +3,10 @@
   "product": "Ordarc experience shell",
   "scope": "presentation-only",
   "license": "MIT",
-  "sourceCommit": "4d896e4f278d1e235a0bca6365fc36942307cfd5",
+  "sourceCommit": "99d2c21c0b9a586a6a7dd8110ffb74fcb77f5416",
   "includesWorkingTreeChanges": false,
   "manifestSelfExcluded": true,
-  "sourceTreeSha256": "8f536937133225cf084f62b1a649c0249a425637f831c5e0e100885e9258cbcc",
+  "sourceTreeSha256": "3a4a7ba3b63623c27d8c215a29b752537182e9d4bb8e316f9ca8b81d63b06d21",
   "files": [
     {
       "path": ".github/workflows/check.yml",
@@ -15,8 +15,8 @@
     },
     {
       "path": ".github/workflows/pages.yml",
-      "bytes": 1032,
-      "sha256": "cb47b79c803a1a7aaba27a920a23c60f06887aa9938ca56995347c601bdb1bb7"
+      "bytes": 1051,
+      "sha256": "0c7ca87dbbed7816cd02f1282d87e4ac748275fae5fa76a0d04cedcc1e646fbe"
     },
     {
       "path": ".github/workflows/showcase-release.yml",
@@ -110,8 +110,8 @@
     },
     {
       "path": "docs/preview/online.png",
-      "bytes": 279561,
-      "sha256": "ce84fdcbdc1fe568eb7a391044849596ff9487c71c7e28a47d9b36cf5aa12d90"
+      "bytes": 386261,
+      "sha256": "c269f52f989e488348a284e42b3c40ad20635ae4d324af40e56e180ff4232f0c"
     },
     {
       "path": "examples/consumer.html",
@@ -124,9 +124,14 @@
       "sha256": "5f46585570998a79993fb85b3a8bf9ec6a2b0383ea3c230387846b620f6eb3b5"
     },
     {
+      "path": "guide/compass.webp",
+      "bytes": 77430,
+      "sha256": "01149db6807fa3ab1fbf0678cd9d7e8cb5643d1db4937e03f42f59848525c364"
+    },
+    {
       "path": "guide/index.html",
-      "bytes": 11675,
-      "sha256": "c54139162473a49b2dc4fc2c42bdcb5ef741cc6d42a9bc2599da639b5e5dc373"
+      "bytes": 9017,
+      "sha256": "ec202205fd76614c36e4201ba6431fe65779e39b85e07c3c1f167f795e0de5fb"
     },
     {
       "path": "index.html",
@@ -145,8 +150,8 @@
     },
     {
       "path": "scripts/provenance.mjs",
-      "bytes": 4632,
-      "sha256": "d85996f7ce3b8da8863de6e3a14c5a58961f65eee559ce57b85c195e906dc0c0"
+      "bytes": 4653,
+      "sha256": "40a3e071828f694ab137356f113bc8845e550881e3fea4b0f84dd3d721e044f1"
     },
     {
       "path": "scripts/test-summary.mjs",
