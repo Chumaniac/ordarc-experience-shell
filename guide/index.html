@@ -33,6 +33,12 @@
     .intro details p{margin:0;font-size:14px}
     .open:hover{background:var(--accent);text-decoration:none}
     small{display:block;font-size:13px}
+    .checklist{display:grid;gap:8px;margin-top:8px}
+    .checklist label{display:flex;align-items:center;gap:12px;min-height:44px;padding:8px 12px;border:1px solid var(--rule);border-radius:8px;cursor:pointer}
+    .checklist input{width:18px;height:18px;accent-color:var(--accent);flex:none}
+    .checklist label:has(:checked){border-color:var(--accent);color:var(--ink)}
+    .done{display:none;color:var(--accent)}
+    .checklist:not(:has(input:not(:checked))) .done{display:block}
     .dial{width:100%;max-width:432px;justify-self:center;display:block}
     .notes{border-top:1px solid var(--rule);padding-top:32px;flex-wrap:wrap}
     .notes p{margin-top:6px;font-size:14px}
@@ -62,8 +68,14 @@
       <a class="open" href="https://chumanic.com/">打开 Ordarc 工作台 <span aria-hidden="true">↗</span></a>
       <small>免登录。第一次使用，可先点「先看示例」。</small>
       <details>
-        <summary>换设备后，怎样找回记录？</summary>
-        <p>记录保存在当前浏览器。换设备或清理浏览器前，请在工作台的「备份与恢复」中导出记录，再到新设备导入备份。以前写的个人笔记请在原浏览器打开下方的「拾页」。</p>
+        <summary>换设备前，逐项核对备份</summary>
+        <p>记录保存在当前浏览器。确认新设备能打开记录前，请保留原件。勾选只用于核对，不会读取或上传文件。</p>
+        <div class="checklist">
+          <label><input type="checkbox" autocomplete="off">在旧设备的「备份与恢复」里导出记录</label>
+          <label><input type="checkbox" autocomplete="off">把备份文件复制到新设备，在工作台导入</label>
+          <label><input type="checkbox" autocomplete="off">核对记录数量，打开最近一份报告检查内容</label>
+          <strong class="done">三项已勾选。建议另存一份备份文件。</strong>
+        </div>
       </details>
     </div>
     <svg class="dial" viewBox="-220 -220 440 440" aria-hidden="true" fill="none" stroke="#d9bc86">

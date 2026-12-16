@@ -105,3 +105,5 @@ npm run test:consumer
 ```
 
 `npm run test:consumer` 会把组件包打包，安装到一个全新的目录里，检查类型、构建和服务端渲染。这些检查不能代替读屏软件的实际测试。
+
+当隐藏面板包含较大的表单或图表时，可使用 `<ProductTabs items={items} deferPanels />`。未访问面板保留标签关联但暂不挂载内容。首次打开后切换标签仍保留输入状态。默认行为保持全部挂载。

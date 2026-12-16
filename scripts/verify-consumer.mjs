@@ -23,6 +23,9 @@ try{
   const probe=`import React from 'react';import {renderToStaticMarkup} from 'react-dom/server';import assert from 'node:assert/strict';import {ProductTabs} from '@ordarc/experience-shell';
     const items=[{id:'first',label:'First',panel:<input defaultValue="KEPT"/>},{id:'notes',label:'Notes',panel:<p>Notes</p>}];
     const html=renderToStaticMarkup(<><ProductTabs items={items} defaultTabId="notes"/><ProductTabs items={items} defaultTabId="missing"/></>);
+    const lazy=renderToStaticMarkup(<ProductTabs items={items} defaultTabId="notes" deferPanels/>);
+    assert(!lazy.includes('KEPT'));assert(html.includes('KEPT'));
+    assert.equal((lazy.match(/role="tabpanel"/g)||[]).length,2);
     const controls=[...html.matchAll(/aria-controls="([^"]+)"/g)].map(row=>row[1]);assert.equal(controls.length,4);assert.equal(new Set(controls).size,4);for(const id of controls)assert(html.includes('id="'+id+'"'));
     assert.equal((html.match(/aria-selected="true"/g)||[]).length,2);assert.equal((html.match(/role="tabpanel"/g)||[]).length,4);assert.equal((html.match(/hidden=""/g)||[]).length,2);
     assert.equal(renderToStaticMarkup(<ProductTabs items={[]}/>),'');assert.throws(()=>renderToStaticMarkup(<ProductTabs items={[items[0],items[0]]}/>));assert(!html.includes('<style'));console.log('SSR tabs: unique associations, selection, retained panels, empty/invalid roster and headless rendering passed.');`;

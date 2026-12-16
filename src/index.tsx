@@ -31,7 +31,9 @@ export function ProductNavigation({ children, navigationLabel = '主要导航', 
     return () => document.removeEventListener('pointerdown', closeOutside);
   }, [open]);
 
-  return <div ref={root} className="product-navigation" data-open={open ? '' : undefined} onKeyDown={event => {
+  return <div ref={root} onBlur={event => {
+    if (open && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+  }} className="product-navigation" data-open={open ? '' : undefined} onKeyDown={event => {
     if (event.key === 'Escape' && open) { event.preventDefault(); setOpen(false); button.current?.focus(); }
   }}>
     <button ref={button} className="product-navigation-toggle" type="button" hidden={!compact}
@@ -45,8 +47,15 @@ export function ProductNavigation({ children, navigationLabel = '主要导航', 
 
 export interface ProductTabItem { id: string; label: string; panel: ReactNode }
 
-export function ProductTabs({ items, defaultTabId, ariaLabel = '内容分区', onTabChange }: {
-  items: readonly ProductTabItem[]; defaultTabId?: string; ariaLabel?: string; onTabChange?: (id: string) => void;
+// Keep visited panels mounted so a tab switch never discards an unsaved form.
+function PanelContent({visible, children}: {visible: boolean; children: ReactNode}) {
+  const [visited, setVisited] = useState(visible);
+  if (visible && !visited) setVisited(true);
+  return visible || visited ? <>{children}</> : null;
+}
+
+export function ProductTabs({ items, defaultTabId, deferPanels = false, ariaLabel = '内容分区', onTabChange }: {
+  items: readonly ProductTabItem[]; deferPanels?: boolean; defaultTabId?: string; ariaLabel?: string; onTabChange?: (id: string) => void;
 }) {
   const prefix = useId();
   const [selected, setSelected] = useState(() => items.find(item => item.id === defaultTabId)?.id ?? items[0]?.id ?? '');
@@ -73,7 +82,9 @@ export function ProductTabs({ items, defaultTabId, ariaLabel = '内容分区', o
     </div>
     {items.map((item, index) => <div role="tabpanel" className="product-tabpanel" key={item.id}
       id={prefix + '-panel-' + index} aria-labelledby={prefix + '-tab-' + index}
-      hidden={active !== item.id} tabIndex={0}>{item.panel}</div>)}
+      hidden={active !== item.id} tabIndex={0}>
+      <PanelContent visible={!deferPanels || active === item.id}>{item.panel}</PanelContent>
+    </div>)}
   </div>;
 }
 
