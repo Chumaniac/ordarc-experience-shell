@@ -3,10 +3,10 @@
   "product": "Ordarc experience shell",
   "scope": "presentation-only",
   "license": "MIT",
-  "sourceCommit": "c3a17ba893a48db654e090ceb62f3ad431abdfd8",
+  "sourceCommit": "370108bccd6d7bb29128772e1ae88f98d50d9bd3",
   "includesWorkingTreeChanges": false,
   "manifestSelfExcluded": true,
-  "sourceTreeSha256": "73c68e4d065e294391f64c6504aa22ee368ac6f92a1f3ba234fde0fd2bf7a3d7",
+  "sourceTreeSha256": "44b151e7e7b35372f45acfc1a5666094370f6fe7b67627f0374abb93a4018200",
   "files": [
     {
       "path": ".github/workflows/check.yml",
@@ -35,8 +35,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 3643,
-      "sha256": "98a6e9140d579ec2fe12b896b17b27d6e2ecacd8cb34f5884888e82f937ec9b5"
+      "bytes": 3635,
+      "sha256": "f84504a7c25f1c73bd7998be966c4ae57957c6167bafa3332dfff9291325f98a"
     },
     {
       "path": "demo-summary.ts",
@@ -105,8 +105,8 @@
     },
     {
       "path": "docs/components.md",
-      "bytes": 4155,
-      "sha256": "9eb2827cb8d059f4efb08736952bfb4f875d19d417ee8062d265fa1a8bd0d421"
+      "bytes": 4405,
+      "sha256": "ce474e21984f4765273873d40b5f35ac84838910aa4baa648e7145fc4a298864"
     },
     {
       "path": "docs/preview/online.png",
@@ -125,8 +125,8 @@
     },
     {
       "path": "guide/index.html",
-      "bytes": 5802,
-      "sha256": "d4f92cac8e5590f43e23b4b60aaefcfe73d0fc2d852720306bcc5ef403416a2c"
+      "bytes": 6703,
+      "sha256": "4391938c3a60c48590bcbc73faa46b7b9a2df9f2de72a5a907edd16b7a7af465"
     },
     {
       "path": "index.html",
@@ -160,13 +160,13 @@
     },
     {
       "path": "scripts/verify-consumer.mjs",
-      "bytes": 3750,
-      "sha256": "41947bb179931facd8259229c575cda101d04cd6c34805127d4635f07c99793b"
+      "bytes": 3981,
+      "sha256": "26a651f5786c61255afabfdfde6a7581ef2a2eed8f9e97aa8c57e5b30f2e9d2c"
     },
     {
       "path": "src/index.tsx",
-      "bytes": 5535,
-      "sha256": "7c93d2de9aa5601be36807cb952c2950b006fb061b8064ff75ac1c756c920c95"
+      "bytes": 6114,
+      "sha256": "e33c15ee5d8d1451e87c1caba3720529bd76477218b2f75a1391ac8e29e0e30c"
     },
     {
       "path": "src/ordarc.svg",
