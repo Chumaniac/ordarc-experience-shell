@@ -54,31 +54,67 @@
       .notes{padding-top:24px;gap:8px}
       .notes a{margin:0}
     }
+    header nav{margin-left:auto;display:flex;gap:24px}
+    header nav a{color:var(--muted);font-weight:500}
+    header>a{margin-left:12px;padding-left:24px;border-left:1px solid var(--rule)}
+    .intro{padding:0;position:relative;isolation:isolate;overflow:hidden;border-radius:24px;
+      margin:24px 0 40px;gap:0;background:#132528;color:#f8eed9}
+    .intro>div:first-child{padding:48px 0 48px 48px;z-index:1}
+    .intro h1{margin:12px 0;font-size:clamp(32px,3.65vw,52px);font-weight:550}
+    .eyebrow{display:flex;align-items:center;gap:12px;font-size:13px;color:#e2bd82;letter-spacing:.22em}
+    .eyebrow::before{content:"";width:32px;border-top:1px solid}
+    .intro p{color:#c9d6d4;font-size:15px;line-height:1.9;margin-top:16px}
+    .intro small{color:#b6c6c4}
+    .intro .open{background:#efd6a7;color:#192824;font-size:15px;border-radius:10px}
+    .intro .open:is(:hover,:focus-visible){outline-color:#f4d999;background:#fff0ca}
+    .sky{display:grid;place-items:center;position:relative;padding:20px;isolation:isolate;color:#e6c992}
+    .sky::before,.sky::after{content:"";position:absolute;inset:-200px;z-index:-1;pointer-events:none}
+    .sky::before{background:radial-gradient(circle at center,transparent 0 37%,#132528 61%),radial-gradient(#dfcfaa99 .8px,transparent 1px) 0 0/21px 21px}
+    .sky::after{background:repeating-radial-gradient(ellipse closest-side,transparent 0 34px,#c5b08030 35px,transparent 36px);transform:rotate(-20deg) scaleY(.76)}
+    .dial{max-width:398px}
+    .start,.transfer{scroll-margin:24px}
+    .start ol{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;padding:0;list-style:none;margin:16px 0 24px;counter-reset:step}
+    .start li{padding-top:16px;border-top:1px solid var(--rule);counter-increment:step}
+    .start li::before{content:counter(step,decimal-leading-zero);color:var(--accent);font:italic 20px Georgia,serif;margin-right:16px}
+    .start p{font-size:14px;margin-top:8px}
+    .transfer{padding:4px 16px;background:color-mix(in srgb,var(--accent) 6%,var(--bg));border-radius:10px;margin:24px 0}
+    .transfer details{margin:0}
+    .transfer details[open]{padding-bottom:12px}
+    .transfer:target{outline:1px solid var(--accent)}
+    @media(max-width:740px){
+      main{padding-inline:16px}
+      header{gap:8px;padding:12px 0}
+      header nav{gap:14px}
+      header>a{display:none}
+      .intro{margin:16px 0 24px;border-radius:16px}
+      .intro>div:first-child{padding:24px 22px 0}
+      .intro h1{font-size:clamp(30px,8.5vw,44px)}
+      .intro p{font-size:14px}
+      .intro .open{margin-top:18px}
+      .sky{padding:16px 0}
+      .sky::before,.sky::after{inset:-36px}
+      .dial{max-width:232px}
+      .start ol{grid-template-columns:1fr;gap:16px}
+    }
   </style>
 </head>
 <body>
 <main>
   <header><img src="./ordarc.svg" width="40" height="40" alt="">Ordarc
+    <nav aria-label="页面导航"><a href="#start">使用指南</a><a href="#transfer">换机备份</a></nav>
     <a href="https://chumanic.com/">chumanic.com <span aria-hidden="true">↗</span></a>
   </header>
   <section class="intro">
     <div>
+      <span class="eyebrow">命盘与研习工作台</span>
       <h1>排命盘，记解读<br>整理研习报告</h1>
-      <p>选择八字、紫微斗数、西洋占星或印度占星。新建命盘后，可以围绕一个问题记录判断依据，留待日后回看。</p>
+      <p>支持八字、紫微斗数、西洋占星和印度占星。把每次的判断和依据留在命盘旁，随时回来对照。</p>
       <a class="open" href="https://chumanic.com/">打开 Ordarc 工作台 <span aria-hidden="true">↗</span></a>
       <small>免登录。第一次使用，可先点「先看示例」。</small>
-      <details>
-        <summary>换设备前，逐项核对备份</summary>
-        <p>记录保存在当前浏览器。确认新设备能打开记录前，请保留原件。勾选只用于核对，不会读取或上传文件。</p>
-        <div class="checklist">
-          <label><input type="checkbox" autocomplete="off">在旧设备的「备份与恢复」里导出记录</label>
-          <label><input type="checkbox" autocomplete="off">把备份文件复制到新设备，在工作台导入</label>
-          <label><input type="checkbox" autocomplete="off">核对记录数量，打开最近一份报告检查内容</label>
-          <strong class="done">三项已勾选。建议另存一份备份文件。</strong>
-        </div>
-      </details>
+
     </div>
-    <svg class="dial" viewBox="-220 -220 440 440" aria-hidden="true" fill="none" stroke="#d9bc86">
+    <div class="sky">
+    <svg class="dial" viewBox="-236 -236 472 472" aria-hidden="true" fill="none" stroke="#d9bc86">
       <circle r="212" stroke="currentColor" opacity=".18"/>
       <circle r="200" fill="#202a2c" stroke-width="2"/>
       <circle r="190" stroke-width="6" pathLength="360" stroke-dasharray=".6 2.4"/>
@@ -100,7 +136,32 @@
       </g>
       <circle r="12" fill="#202a2c"/><circle r="5" fill="#f5dfb5"/>
       <g fill="#f5dfb5"><circle cx="-118" cy="73" r="5"/><circle cx="109" cy="48" r="3"/><circle cx="-78" cy="-80" r="3"/><circle cx="102" cy="-37" r="3"/></g>
+      <g fill="currentColor" stroke="none" font-size="11" text-anchor="middle" font-family="serif">
+        <text y="-218">北</text><text x="224" y="4">东</text>
+        <text y="226">南</text><text x="-224" y="4">西</text>
+      </g>
     </svg>
+    </div>
+  </section>
+  <section class="start" id="start" aria-labelledby="start-heading">
+    <h2 id="start-heading">第一次使用</h2>
+    <ol>
+      <li><strong>新建命盘</strong><p>进入工作台后选一种排盘方式。想先熟悉操作，可以用示例命盘。</p></li>
+      <li><strong>记录解读</strong><p>先写下要研究的问题，再把判断和依据分别记下来。</p></li>
+      <li><strong>整理报告</strong><p>回看命盘和笔记，整理成一份研习报告。换机前记得导出备份。</p></li>
+    </ol>
+  </section>
+  <section class="transfer" id="transfer" aria-label="换机备份">
+      <details>
+        <summary>换设备时，如何迁移记录？</summary>
+        <p>记录保存在当前浏览器。确认新设备能打开记录前，请保留原件。勾选只用于核对，不会读取或上传文件。</p>
+        <div class="checklist">
+          <label><input type="checkbox" autocomplete="off">在旧设备的「备份与恢复」里导出记录</label>
+          <label><input type="checkbox" autocomplete="off">把备份文件复制到新设备，在工作台导入</label>
+          <label><input type="checkbox" autocomplete="off">核对记录数量，打开最近一份报告检查内容</label>
+          <strong class="done">三项已勾选。建议另存一份备份文件。</strong>
+        </div>
+      </details>
   </section>
   <section class="notes">
     <div><h2>拾页 · 个人笔记</h2><p>摘录、整理提纲、对比旧稿。用原来的浏览器打开，可继续编辑以前的笔记。</p></div>
