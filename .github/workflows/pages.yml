@@ -22,7 +22,7 @@ jobs:
       - name: Prepare the public product links and legacy notebook handoff
         run: |
           mkdir dist
-          cp guide/index.html src/ordarc.svg dist/
+          cp guide/index.html guide/compass.webp src/ordarc.svg dist/
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa
         with:
           path: dist
