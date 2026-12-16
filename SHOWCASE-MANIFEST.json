@@ -3,10 +3,10 @@
   "product": "Ordarc experience shell",
   "scope": "presentation-only",
   "license": "MIT",
-  "sourceCommit": "370108bccd6d7bb29128772e1ae88f98d50d9bd3",
+  "sourceCommit": "3e11e3f909391e2ea66b4f90af85c135eb135b95",
   "includesWorkingTreeChanges": false,
   "manifestSelfExcluded": true,
-  "sourceTreeSha256": "44b151e7e7b35372f45acfc1a5666094370f6fe7b67627f0374abb93a4018200",
+  "sourceTreeSha256": "3b60ecf9d52a2ee6b8fa9bf603b99665f07a24e34337dfdee0b61bf3adb6ff34",
   "files": [
     {
       "path": ".github/workflows/check.yml",
@@ -110,8 +110,8 @@
     },
     {
       "path": "docs/preview/online.png",
-      "bytes": 144218,
-      "sha256": "0bf22a765e1f62d33e0c3b5bffbe5f6e60cd9b77b4a542f1bae6d77c5ca4be88"
+      "bytes": 271895,
+      "sha256": "22322cb3fa2296f20251b3e288041664636fb70c234b88cef6f9e27080cc0275"
     },
     {
       "path": "examples/consumer.html",
@@ -125,8 +125,8 @@
     },
     {
       "path": "guide/index.html",
-      "bytes": 6703,
-      "sha256": "4391938c3a60c48590bcbc73faa46b7b9a2df9f2de72a5a907edd16b7a7af465"
+      "bytes": 10484,
+      "sha256": "24937dbf7b90723490dc078d83540f1f92358b9446edd69a68bbe65631b7773e"
     },
     {
       "path": "index.html",
