@@ -8,6 +8,8 @@
 
 记录默认保存在本机。换设备或清除网站数据前，请先在「备份与恢复」中导出记录。
 
+[下载入口页](https://github.com/Chumaniac/ordarc-experience-shell/releases/download/web-2026.12.16/Ordarc-web-guide.zip) · 在 Windows、Mac 或 Linux 上解压后打开 index.html。排盘和查看报告需要联网。
+
 旧版个人笔记请用原来的浏览器打开 [拾页 Shiye Notes](https://chumaniac.github.io/shiye-notes/)。
 
 ## 开源界面组件
