@@ -16,10 +16,13 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--output', type=Path, default=ROOT / 'desktop/build')
     parser.add_argument('--preview', action='store_true', help='Allow an explicitly marked working-tree preview')
+    parser.add_argument('--calendar', action='store_true', help='Package the offline public calendar instead of the component example')
     args = parser.parse_args()
     if sys.platform != 'darwin':
         raise SystemExit('MACOS_BUILD_REQUIRED')
     config = json.loads((ROOT / 'desktop/app.json').read_text())
+    if args.calendar:
+        config.update(name='Ordarc', identifier='com.chumaniac.ordarc.calendar', assets='guide', port=19216)
     dirty = bool(subprocess.check_output(['git','status','--porcelain'],cwd=ROOT,text=True).strip())
     if dirty and not args.preview:
         raise SystemExit('CLEAN_SOURCE_REQUIRED; use --preview only for local review')
@@ -68,6 +71,8 @@ def main():
         installed = {**config, 'includesWorkingTreeChanges': dirty, 'sourceCommit': subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()}
         (resources / 'app.json').write_text(json.dumps(installed, indent=2))
         shutil.copytree(ui, resources / 'ui')
+        if args.calendar:
+            shutil.copyfile(ROOT / 'src/ordarc.svg', resources / 'ui/ordarc.svg')
         architecture = platform.machine()
         if architecture not in {'arm64', 'x86_64'}:
             raise SystemExit('MACOS_ARCHITECTURE_UNSUPPORTED')

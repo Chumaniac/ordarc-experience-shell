@@ -10,7 +10,9 @@
 
 记录默认保存在本机。换设备或清除网站数据前，请先在[备份与恢复](https://chumanic.com/library#backup-tools)中导出整库资料。只迁移一份命盘时，可在命盘页单独导出。
 
-[下载入口页](https://github.com/Chumaniac/ordarc-experience-shell/releases/latest/download/Ordarc-web-guide.zip) · 在 Windows、Mac 或 Linux 上解压后打开 index.html。排盘和查看报告需要联网。
+[下载入口页](https://github.com/Chumaniac/ordarc-experience-shell/releases/latest/download/Ordarc-web-guide.zip) · 在 Windows、Mac 或 Linux 上解压后打开 index.html。展开整月即可逐日查看农历，月末翻页自动落在有效日期。排盘和查看报告需要联网。
+
+[桌面下载](https://github.com/Chumaniac/ordarc-experience-shell/releases/latest)提供本机日历与备份指南。Mac 版以独立窗口打开，Windows 与 Linux 版使用本机浏览器。仅联网打开正式站时才能排盘。
 
 旧版个人笔记请用原来的浏览器打开 [拾页 Shiye Notes](https://chumaniac.github.io/shiye-notes/)。
 
