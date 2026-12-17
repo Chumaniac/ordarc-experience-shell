@@ -3,10 +3,10 @@
   "product": "Ordarc experience shell",
   "scope": "presentation-only",
   "license": "MIT",
-  "sourceCommit": "17b973fa196403e69ef6c478f27daa18176ac4d2",
+  "sourceCommit": "ae66760cde5e4a9cfd837b7253e84f47ccd9bc5b",
   "includesWorkingTreeChanges": false,
   "manifestSelfExcluded": true,
-  "sourceTreeSha256": "e4bab4c8a801419062f33877dada83b24d644ccf8d5fdd67cf1dbc840f5043cf",
+  "sourceTreeSha256": "19da9389a929450435ba28eb543bf0b272aa93c12d1071af7d738ef4f4de2b91",
   "files": [
     {
       "path": ".github/workflows/check.yml",
@@ -135,8 +135,8 @@
     },
     {
       "path": "guide/index.html",
-      "bytes": 23661,
-      "sha256": "8d602c425b7fc805d2befcb46551a2ff531ce23c66e440139b752404f577fd0d"
+      "bytes": 23754,
+      "sha256": "6514fbc23aefd5aa827865840925bb8a2c8695b9b525e4a07e59ea3c3b8850dd"
     },
     {
       "path": "index.html",
