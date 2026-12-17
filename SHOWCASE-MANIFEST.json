@@ -3,10 +3,10 @@
   "product": "Ordarc experience shell",
   "scope": "presentation-only",
   "license": "MIT",
-  "sourceCommit": "ab72d03e9ac19a68bd1622766c695682985797fe",
+  "sourceCommit": "a6b07cff1e326556e93ace6d813733174433b316",
   "includesWorkingTreeChanges": false,
   "manifestSelfExcluded": true,
-  "sourceTreeSha256": "603dc7ee1e5851245ac753237828b2ef37ebaec70bd15d99ff09a6c02ee4e5aa",
+  "sourceTreeSha256": "f3d61e0a83e45eb15336c1d7ad7ec8c320a4f23dec4134cdf6c4040cca065676",
   "files": [
     {
       "path": ".github/workflows/check.yml",
@@ -125,8 +125,8 @@
     },
     {
       "path": "guide/calendar.js",
-      "bytes": 11901,
-      "sha256": "72dd49f7f20a851b26ec35275ce74c0a03b1f17905980a1f2e993d231a8ca68d"
+      "bytes": 13457,
+      "sha256": "d32f7883d197a8918061c203849cf727396e3bad3fe5f69714f973b3991283a8"
     },
     {
       "path": "guide/compass.webp",
@@ -135,8 +135,8 @@
     },
     {
       "path": "guide/index.html",
-      "bytes": 26566,
-      "sha256": "8cbef6b060f351db599869944cd04045621fdded2f26739d81cfdffc6f3a9f34"
+      "bytes": 27588,
+      "sha256": "b39c395c0c7bd81f0d81fcbcc7995491b811a9e7a656202e0e4a791f60bb4ec3"
     },
     {
       "path": "index.html",
