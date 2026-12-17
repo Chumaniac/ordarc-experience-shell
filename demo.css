@@ -244,3 +244,33 @@ main .note-purpose { display:flex; justify-content:space-between; gap:8px; flex-
 .note-editor textarea, .note-preview { font: 18px/1.95 "Songti SC",Georgia,serif; }
 .note-editor :is(button,.import-button), .sidebar-actions button, .actions button { border-radius:12px; font-size:14px; font-weight:600; min-height:44px; }
 @media (max-width:640px) { .note-editor textarea,.note-preview { font-size:17px; } .editor-save-actions { flex-wrap:wrap; } }
+
+/* Press feedback stays local to the control. No permanent animation layers. */
+@media (hover:hover) {
+ body :is(.primary,.inspector-toggle):not(:disabled,[aria-disabled=true]):hover {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .12), 0 2px 4px rgb(0 0 0 / .12);
+ }
+}
+body :is(.primary,.inspector-toggle):not(:disabled,[aria-disabled=true]):active {
+ box-shadow: inset 0 1px 3px rgb(0 0 0 / .2);
+}
+body :is(button,[role=button],a):focus-visible {outline-offset:3px}
+body :is(button,[role=button])[aria-busy=true] {cursor:progress}
+@media (prefers-reduced-motion:no-preference) {
+ body :is(button, [role=button], .primary,.inspector-toggle) {
+  transition: background-color 160ms, color 160ms, border-color 160ms, box-shadow 180ms, opacity 160ms, scale 200ms cubic-bezier(.2,.85,.32,1.2);
+ }
+ body :is(button, [role=button], .primary,.inspector-toggle):not(:disabled,[aria-disabled=true]):active {
+  scale:.98; transition-duration:75ms;
+ }
+ @keyframes reveal-surface {from{opacity:.5;translate:0 5px}}
+ body :is(.undo-bar,.note-preview,[role=tabpanel],dialog[open]):not([hidden]) {animation:reveal-surface 200ms cubic-bezier(.18,.78,.25,1)}
+
+}
+@media (prefers-reduced-motion:reduce) {
+ body :is(button, [role=button], .primary,.inspector-toggle) {transition:none}
+ body :is(button, [role=button], .primary,.inspector-toggle):not(:disabled,[aria-disabled=true]):active {scale:1}
+}
+
+#note-status:not(:empty){padding:8px 12px;border-radius:10px;background:color-mix(in srgb,currentColor 5%,transparent)}
+.note-editor:focus-within .editor-heading{border-color:currentColor}

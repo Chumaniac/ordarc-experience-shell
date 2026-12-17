@@ -668,7 +668,7 @@ function Demo() {
                 <button type="button" onClick={cancelImport}>取消</button>
               </div>
             </section>}
-            <p id="note-status" tabIndex={-1} role="status" aria-busy={importing}>{message}</p>
+            <p id="note-status" aria-atomic="true" tabIndex={-1} role="status" aria-busy={importing}>{message}</p>
             </section><div className="inspector-wrap"><button className="inspector-toggle" aria-label="提纲、预览与旧版本" aria-expanded={inspectorExpanded} aria-controls="note-inspector" type="button" onClick={() => setInspectorExpanded(!inspectorExpanded)}>提纲、预览与旧版本</button><aside id="note-inspector" className="note-inspector" hidden={compact && !inspectorExpanded} aria-label="笔记提纲与历史版本"><section className="structured-note" aria-label="笔记提纲">
               <h3 id="note-summary-heading" tabIndex={-1}>笔记提纲</h3>
               <p className="muted">
