@@ -3,10 +3,10 @@
   "product": "Ordarc experience shell",
   "scope": "presentation-only",
   "license": "MIT",
-  "sourceCommit": "dcf47e3cefc56f038d07d773ab4cfb52d12c6763",
+  "sourceCommit": "17b973fa196403e69ef6c478f27daa18176ac4d2",
   "includesWorkingTreeChanges": false,
   "manifestSelfExcluded": true,
-  "sourceTreeSha256": "c91d744beeacb08399f4392d61677d555bb822aac808596775f5561b6b54eacd",
+  "sourceTreeSha256": "e4bab4c8a801419062f33877dada83b24d644ccf8d5fdd67cf1dbc840f5043cf",
   "files": [
     {
       "path": ".github/workflows/check.yml",
@@ -45,13 +45,13 @@
     },
     {
       "path": "demo.css",
-      "bytes": 22762,
-      "sha256": "36bdd148a4a1fbe23f90e10dec290f03bea587c6dd9b7187dbc5879f1576ffc6"
+      "bytes": 24334,
+      "sha256": "6dc5c9cd51f7dd711e7c5ec5cdbb4677430a655dc8134af8fd4e81fc5f9523b6"
     },
     {
       "path": "demo.tsx",
-      "bytes": 34251,
-      "sha256": "949a436a3094da0f55299e96dc624f3bdc3bea6f98e38fe1994c32eed1735528"
+      "bytes": 34270,
+      "sha256": "cf18f1c4fef493e16c33fb1849f7984634cb150a90545fc651b178dd7440a820"
     },
     {
       "path": "desktop/BackendRuntime.swift",
@@ -125,8 +125,8 @@
     },
     {
       "path": "guide/calendar.js",
-      "bytes": 8064,
-      "sha256": "2e8187ce7299f4ac5565ebd35f1ae33c5232ff1de18e2e77c95e8e8af6e153f7"
+      "bytes": 9157,
+      "sha256": "815488fd83100cd2a71fe7ea83bfc6e5b22103944cf57c72ffbc7fc677d4caee"
     },
     {
       "path": "guide/compass.webp",
@@ -135,8 +135,8 @@
     },
     {
       "path": "guide/index.html",
-      "bytes": 21745,
-      "sha256": "5ef9cb0a6cad774111cb53e0c5c48e1b5e37e44a72e16b86c7ceade749eb37a4"
+      "bytes": 23661,
+      "sha256": "8d602c425b7fc805d2befcb46551a2ff531ce23c66e440139b752404f577fd0d"
     },
     {
       "path": "index.html",
