@@ -217,3 +217,30 @@ main .note-purpose { display:flex; justify-content:space-between; gap:8px; flex-
   .note-editor .editor-save-actions :is(button,.import-button){min-height:44px}
 }
 @media print{.section-tools{display:none}}
+
+:where(button, [role=button], .button, .action) {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 160ms, border-color 160ms, color 160ms, opacity 200ms, scale 200ms;
+}
+:is(button, [role=button], .button, .action):not(:disabled, [aria-disabled=true]):active { scale: .98; }
+:is(button, [role=button], .button, .action):is(:disabled, [aria-disabled=true]) { opacity: .4; cursor: not-allowed; }
+:is(button, [role=button], .button, a, input, textarea, select, summary):focus-visible {
+  outline: 3px solid color-mix(in srgb, currentColor 40%, transparent);
+  outline-offset: 3px;
+}
+:is(button, .button, .action) > svg { pointer-events: none; flex-shrink: 0; }
+@media (prefers-reduced-motion:no-preference) {
+  @keyframes enter-content { from { opacity: .45; translate: 0 4px; } }
+  :is(.note-preview, .backup-preview, .note-inspector):not([hidden]) { animation: enter-content 180ms ease-out; }
+}
+@media (prefers-reduced-motion:reduce) {
+  :is(button, [role=button], .button, .action) { transition: none; }
+  :is(button, [role=button], .button, .action):not(:disabled, [aria-disabled=true]):active { scale: 1; }
+}
+
+.note-desk { gap: clamp(16px,2.6vw,46px); }
+.note-editor { max-width: 860px; margin-inline:auto; width:100%; }
+.note-editor textarea, .note-preview { font: 18px/1.95 "Songti SC",Georgia,serif; }
+.note-editor :is(button,.import-button), .sidebar-actions button, .actions button { border-radius:12px; font-size:14px; font-weight:600; min-height:44px; }
+@media (max-width:640px) { .note-editor textarea,.note-preview { font-size:17px; } .editor-save-actions { flex-wrap:wrap; } }

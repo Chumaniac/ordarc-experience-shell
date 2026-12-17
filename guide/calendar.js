@@ -83,12 +83,16 @@ const civil=document.getElementById('civil');
   };
   function updateCalendar(){
     showMonth();
+    if(copy.lastChild?.nodeType===Node.TEXT_NODE)copy.lastChild.textContent='复制日期';
     const date=civil.value;
     for(const b of choices)b.setAttribute('aria-pressed',String(b.dataset.date===date));
     const valid=date&&civil.validity.valid;
     let entry;
     if(valid)try{entry=calendarEntry(date);}catch{}
     copy.disabled=!entry;
+    if (entry && lunar.textContent !== entry[1] && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      lunar.animate?.([{opacity:.52,translate:'0 4px'},{opacity:1,translate:'0 0'}],{duration:180});
+    }
     lunar.textContent=entry?entry[1]:'待核对';
     year.textContent=entry?entry[0]+'年 · '+date:'请选择公历日期';
     hint.textContent=entry?instruction:valid?'此浏览器不支持农历换算，可查看两个示例。':'请选择 1901 至 2100 年的有效日期。';
@@ -98,7 +102,7 @@ const civil=document.getElementById('civil');
   copy.onclick=async()=>{
     const date=civil.value;
     const text='公历 '+date+' · 农历 '+year.textContent.split(' · ')[0]+lunar.textContent+' · 香港 UTC+08:00';
-    try{await navigator.clipboard.writeText(text);if(date===civil.value)hint.textContent='已复制公历、农历和时区。';}
+    try{await navigator.clipboard.writeText(text);if(date===civil.value){hint.textContent='已复制公历、农历和时区。'; copy.lastChild.textContent='已复制';}}
     catch{if(date===civil.value)hint.textContent='请选中并复制以下日期。'+text;}
   };
   updateCalendar();

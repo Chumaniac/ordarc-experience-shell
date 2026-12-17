@@ -51,6 +51,88 @@
   @media(max-width:800px){main,header{width:min(94%,640px)}.spread{display:block;margin:12px 0 40px;border-radius:16px}.poster{min-height:212px;padding:20px 24px}.poster h1{margin-bottom:10px;font-size:12px}.poster #lunar{font-size:38px}#year{font-size:14px;margin-top:4px}.seal{display:none}.foot{font-size:12px}.calendar{padding:20px}.month-days{gap:3px;margin:16px 0}.month-days button{min-height:54px}.month-days button small{font-size:11px}.start ol,.transfer{display:block}.start li{margin:20px 0}.checklist{margin:20px 0}header{padding:16px 0 0;gap:16px}.brand{font-size:18px}nav{gap:14px}.action{font-size:13px;padding-inline:12px}button{min-height:44px}.bar strong{font-size:20px}.tools{gap:2px}}
   @media(max-width:540px){.calendar{padding:16px 12px}.poster{padding:16px 20px;min-height:204px}.examples{justify-content:space-between}.examples label{display:none}#civil{font-size:14px;width:142px;margin:0}.examples button{font-size:12px}.month-days button{min-height:48px;border-radius:9px;font-size:16px}.month-days{gap:3px}.start,.notes{padding-inline:8px}nav a:first-child{display:none}.brand img{width:26px;height:26px}header{gap:12px}.bar{gap:4px}.transfer{padding:20px}.tools button{width:33px}}
   @media(max-width:365px){nav{display:none}.examples{justify-content:flex-start}#civil{width:100%}.bar strong{font-size:17px}}
+
+  /* The day and month are one spread. Reading and migration help follow it. */
+  header { width:100%; padding:18px 5vw; max-width:1680px }
+  main { width:100% }
+  main>section:not(.spread){width:min(1140px,88vw);margin-inline:auto}
+  .brand { font:29px Georgia,serif;letter-spacing:-1.3px }
+  .imprint { background:#a84e34;color:#fff7e8;font:600 17px var(--serif);padding:3px 6px;border-radius:4px;rotate:-4deg }
+  .spread { margin:0 auto 56px;width:100%;max-width:1680px;box-shadow:none;border-radius:0;background:var(--paper);min-height:min(830px,calc(100svh - 82px)) }
+  .poster { flex-basis:39%;padding:clamp(32px,5vw,84px) 4vw 5vw }
+  .poster h1 { font:16px var(--serif);letter-spacing:.13em;margin:4vh 0 18px }
+  #lunar { font:500 clamp(37px,4.9vw,82px)/1.3 var(--serif);letter-spacing:-.065em }
+  #year { font:17px Georgia,var(--serif);letter-spacing:.06em }
+  .birds { position:absolute;top:43%;left:27%;width:21%;opacity:.79;pointer-events:none }
+  .calendar { align-self:center;padding:36px clamp(32px,5.5vw,96px);width:100% }
+  .bar strong { font:600 clamp(26px,2.4vw,40px) var(--serif) }
+  .month-days { gap:4px 0;margin:28px 0 }
+  .month-days>small { font:15px var(--serif);margin-bottom:10px;border-bottom:1px solid var(--rule);padding-bottom:14px }
+  .month-days button { width:100%;justify-self:center;max-width:76px;min-height:0;aspect-ratio:1;font:22px/1.35 Georgia,serif;border-radius:50%;padding:0;position:relative }
+  .month-days button small { font:13px/1.5 var(--serif) }
+  .examples { border-top:1px solid var(--rule);padding-top:16px }
+  .foot .copy { min-height:42px;padding:6px 14px;border-radius:12px;background:#193f36b8 }
+  .foot .copy:hover { background:#102c25 }
+  .tools button { min-height:44px;min-width:44px }
+  .tools #today { padding:0 14px;border-radius:10px }
+  .checklist label:has(:checked){color:var(--accent);background:var(--soft);border-radius:8px}
+  @media (max-width:800px){
+    header { padding:12px 5vw;gap:16px;flex-wrap:nowrap }
+    header nav { display:none }
+    .brand { font-size:24px }
+    .spread { min-height:auto;margin:0 auto 36px }
+    .poster { min-height:clamp(222px,60vw,300px);padding:19px 6vw 16px }
+    .poster h1 { margin:4px 0 8px;font-size:13px }
+    .poster #lunar { font-size:clamp(33px,9.3vw,52px) }
+    #year { font-size:14px;margin-top:5px }
+    .birds { left:56%;top:53%;width:15% }
+    .calendar { max-width:620px;margin:auto;padding:21px 4vw 10px }
+    .bar strong { font-size:23px }
+    .month-days{margin:14px 0;gap:2px 0}
+    .month-days button {font-size:18px}
+    .month-days button small{font-size:11px}
+    .month-days>small{font-size:13px;padding-bottom:10px;margin-bottom:5px}
+    .examples{padding-top:12px}
+    .tools {gap:0}
+    .tools #today {padding:0 8px}
+    .foot .copy{min-height:38px}
+  }
+  @media (max-width:365px){.bar strong{font-size:19px} .tools button{min-width:36px} .examples #civil{width:125px}.examples{flex-wrap:wrap}}
+
+:where(button, [role=button], .button, .action) {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 160ms, border-color 160ms, color 160ms, opacity 200ms, scale 200ms;
+}
+:is(button, [role=button], .button, .action):not(:disabled, [aria-disabled=true]):active { scale: .98; }
+:is(button, [role=button], .button, .action):is(:disabled, [aria-disabled=true]) { opacity: .4; cursor: not-allowed; }
+:is(button, [role=button], .button, a, input, textarea, select, summary):focus-visible {
+  outline: 3px solid color-mix(in srgb, currentColor 40%, transparent);
+  outline-offset: 3px;
+}
+:is(button, .button, .action) > svg { pointer-events: none; flex-shrink: 0; }
+header .action {
+  display: inline-flex; justify-content: center; align-items: center; gap: 8px;
+  padding: 8px 16px; min-height: 44px; font-size: 14px; font-weight: 600;
+  border-radius: 12px; box-shadow: 0 1px 2px rgb(0 0 0 / .05);
+}
+:is(header .action) { background: #111; border-color: #111; color: white; }
+:is(header .action):not(:disabled):hover { background: #27272a; color: white; }
+:is(header .action):not(:disabled):active { background: black; }
+@media (prefers-color-scheme:dark) {
+  html:not([data-theme=light]) :is(header .action) { color: #18181b; background: #fafafa; border-color: #fafafa; }
+  html:not([data-theme=light]) :is(header .action):not(:disabled):hover { background: #e4e4e7; }
+}
+:is(.examples button,.tools button) { min-height: 32px; padding: 4px 10px; border-radius: 8px; }
+:is(.examples button,.tools button):not(:disabled):hover { background-color: rgb(128 128 128 / .12); }
+@media (prefers-reduced-motion:no-preference) {
+  @keyframes enter-content { from { opacity: .45; translate: 0 4px; } }
+  :is(details[open] > p, .done):not([hidden]) { animation: enter-content 180ms ease-out; }
+}
+@media (prefers-reduced-motion:reduce) {
+  :is(button, [role=button], .button, .action) { transition: none; }
+  :is(button, [role=button], .button, .action):not(:disabled, [aria-disabled=true]):active { scale: 1; }
+}
   </style>
 <!--
 Lucide static 1.93.0 | https://lucide.dev
@@ -101,7 +183,7 @@ SOFTWARE.
 -->
 </head>
 <body><a class="skip" href="#civil">选择公历日期</a>
-<header><span class="brand"><img src="./ordarc.svg" width="32" height="32" alt="">Ordarc</span>
+<header><span class="brand"><span aria-hidden="true" class="imprint">時</span>Ordarc</span>
 <nav aria-label="页面导航"><a href="#start">使用指南</a><a href="#transfer">换机备份</a></nav>
 <a class="action" href="https://chumanic.com/">打开工作台 <svg aria-hidden="true" focusable="false" class="lucide lucide-arrow-up-right" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="M7 7h10v10" /><path d="M7 17 17 7" /></svg></a></header>
 <main>
@@ -110,7 +192,7 @@ SOFTWARE.
       <canvas id="mountains" aria-hidden="true"></canvas>
       <h1 id="calendar-title"><svg aria-hidden="true" focusable="false" class="lucide lucide-calendar-days" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="M8 2v3" /><path d="M16 2v3" /><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18" /><path d="M8 13h.01" /><path d="M12 13h.01" /><path d="M16 13h.01" /><path d="M8 17h.01" /><path d="M12 17h.01" /><path d="M16 17h.01" /></svg> 公历与农历对照</h1>
       <output id="lunar" for="civil" aria-live="polite">正月初一</output>
-      <span id="year">甲辰年 · 2024-02-10</span><span class="seal" aria-hidden="true">岁时</span>
+      <span id="year">甲辰年 · 2024-02-10</span><svg class="birds" viewBox="0 0 152 70" fill="#162c22" aria-hidden="true"><path d="M21 30q14 -2 22 4q6-8 21 -10q-16 6-20 15q-7-8-23-9M81 11Q92 9 97 14Q108 3 116 5Q105 8 98 18Q94 12 81 11M91 43Q100 43 106 47Q112 40 123 40Q113 42 106 50Q101 45 91 43M2 53Q9 51 14 55Q21 48 30 48Q20 51 15 58Q9 53 2 53"/></svg>
       <div class="foot"><span>香港 · UTC+08:00</span><button type="button" class="copy" id="copy-date"><svg aria-hidden="true" focusable="false" class="lucide lucide-copy" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg> 复制日期</button></div>
     </div>
     <section class="calendar" id="month-view" aria-label="月历">
