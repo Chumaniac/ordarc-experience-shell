@@ -26,10 +26,10 @@ const civil=document.getElementById('civil');
   const days=document.getElementById('month-days');
   const previous=document.getElementById('back-month'),next=document.getElementById('forward-month');
   let desiredDay;
-  function monthShift(date,delta){
+  function monthShift(date,delta,preferredDay){
     const [y,m,d]=date.split('-').map(Number);
     const last=new Date(Date.UTC(y,m+delta,0)).getUTCDate();
-    return new Date(Date.UTC(y,m-1+delta,Math.min(desiredDay ?? d,last))).toISOString().slice(0,10);
+    return new Date(Date.UTC(y,m-1+delta,Math.min(preferredDay ?? d,last))).toISOString().slice(0,10);
   }
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const pin = document.getElementById('pin-day');
@@ -136,7 +136,7 @@ const civil=document.getElementById('civil');
     const page=event.key==='PageUp'?-1:event.key==='PageDown'?1:0;
     if(!page && (typeof delta!=='number'||event.shiftKey))return;
     event.preventDefault();
-    const target=page?monthShift(civil.value,page*(event.shiftKey?12:1)):
+    const target=page?monthShift(civil.value,page*(event.shiftKey?12:1),desiredDay):
       new Date(civil.valueAsNumber+delta*86400000).toISOString().slice(0,10);
     if (page) desiredDay ??= Number(civil.value.slice(-2));
     civil.value=target<civil.min?civil.min:target>civil.max?civil.max:target;
@@ -145,7 +145,7 @@ const civil=document.getElementById('civil');
   };
   function turnPage(delta) {
     desiredDay ??= Number(civil.value.slice(-2));
-    civil.value = monthShift(civil.value,delta);
+    civil.value = monthShift(civil.value,delta,desiredDay);
     updateCalendar(true);
   }
   previous.onclick=()=>turnPage(-1);

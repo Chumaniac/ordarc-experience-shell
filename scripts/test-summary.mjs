@@ -85,6 +85,8 @@ const script = readFileSync(new URL('../guide/calendar.js', import.meta.url), 'u
 assert.match(guide,/src="\.\/calendar\.js"/);
 const shiftMonth = Function('return '+script.match(/function monthShift[\s\S]*?\n  }/)[0])();
 assert.equal(shiftMonth('2024-01-31',1),'2024-02-29');
+assert.equal(shiftMonth('2024-02-29',1,31),'2024-03-31');
+assert.equal(shiftMonth('2025-02-28',-1,31),'2025-01-31');
 assert.equal(shiftMonth('2025-03-31',-1),'2025-02-28');
 assert.equal(shiftMonth('2024-12-12',1),'2025-01-12');
 const calendarEntry = Function('let formatter; return '+script.match(/function calendarEntry[\s\S]*?\n  }/)[0])();
