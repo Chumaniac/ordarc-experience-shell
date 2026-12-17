@@ -6,6 +6,8 @@
 
 **[打开 chumanic.com](https://chumanic.com/)**　浏览器直接使用，免登录。点「先看示例」查看样例，或点「新建命盘」开始排盘。
 
+[查看公历和农历对照](https://chumaniac.github.io/ordarc-experience-shell/)可在本机换算 1901 至 2100 年的日期。两个示例取自[香港天文台年历](https://www.hko.gov.hk/sc/gts/time/conversion.htm)，其他日期由浏览器按香港时区换算，结果仅供参考。正式排盘时请使用出生地的当地时间。
+
 记录默认保存在本机。换设备或清除网站数据前，请先在[备份与恢复](https://chumanic.com/library#backup-tools)中导出整库资料。只迁移一份命盘时，可在命盘页单独导出。
 
 [下载入口页](https://github.com/Chumaniac/ordarc-experience-shell/releases/latest/download/Ordarc-web-guide.zip) · 在 Windows、Mac 或 Linux 上解压后打开 index.html。排盘和查看报告需要联网。

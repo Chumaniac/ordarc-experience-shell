@@ -78,3 +78,15 @@ assert.equal(searchNotes(notes, " [A].* ")[0].hit.index, 3);
 assert.equal(searchNotes(notes, "研习")[0].hit, null);
 assert.equal(searchNotes(notes, "(.*)").length, 0);
 assert.equal(searchNotes(notes, " ").length, 1);
+
+import { readFileSync } from 'node:fs';
+const guide = readFileSync(new URL('../guide/index.html', import.meta.url), 'utf8');
+const calendarEntry = Function('return '+guide.match(/function calendarEntry[\s\S]*?\n  }/)[0])();
+assert.deepEqual(calendarEntry('2024-02-10'),['甲辰','正月初一']);
+assert.deepEqual(calendarEntry('2023-03-22'),['癸卯','闰二月初一']);
+assert.deepEqual(calendarEntry('2024-02-11'),['甲辰','正月初二']);
+assert.deepEqual(calendarEntry('2023-03-23'),['癸卯','闰二月初二']);
+assert.deepEqual(calendarEntry('2024-02-19'),['甲辰','正月初十']);
+assert.match(guide,/chumanic\.com\/library#backup-tools/);
+assert.match(guide,/chumaniac\.github\.io\/shiye-notes/);
+console.log("PASS: calendar examples, neighbouring days and migration links");
