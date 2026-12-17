@@ -3,10 +3,10 @@
   "product": "Ordarc experience shell",
   "scope": "presentation-only",
   "license": "MIT",
-  "sourceCommit": "b94aad26ef902ac32387e5755e94cbd4e2bb302c",
+  "sourceCommit": "c51497aba918ec8ecc6869f21854be50d3ad5fc5",
   "includesWorkingTreeChanges": false,
   "manifestSelfExcluded": true,
-  "sourceTreeSha256": "1789cc8d7a4a0cf23a49f092a09b6105c33e92519124e9e32463150dd734cece",
+  "sourceTreeSha256": "8be01c66a8d9c425a18303186a379156170693b3548a28148f4edb20b88f21a8",
   "files": [
     {
       "path": ".github/workflows/check.yml",
@@ -15,8 +15,8 @@
     },
     {
       "path": ".github/workflows/pages.yml",
-      "bytes": 1051,
-      "sha256": "0c7ca87dbbed7816cd02f1282d87e4ac748275fae5fa76a0d04cedcc1e646fbe"
+      "bytes": 1069,
+      "sha256": "aceba0dc061fc950db4d9c1924f6883dd8a8c89af76c447b888c74e67115807b"
     },
     {
       "path": ".github/workflows/showcase-release.yml",
@@ -35,8 +35,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 4085,
-      "sha256": "392203a155fe47bdd70f48cb9aca46bb8d03595a8f10be55db7da7b55beba4ea"
+      "bytes": 4403,
+      "sha256": "ce2e89bf26bdd6af2cd973f585aeec64e5950947eca7c411d508ef85bee317e4"
     },
     {
       "path": "demo-summary.ts",
@@ -60,8 +60,8 @@
     },
     {
       "path": "desktop/LocalWebServer.swift",
-      "bytes": 8058,
-      "sha256": "54661663754fc1664b57de6545304a8586fa41e5ef47e9feb4296e1c472f24f5"
+      "bytes": 8080,
+      "sha256": "aa48589ebca7370fa37815f017196a4434dd55d47a80d25cc300cf60288a2470"
     },
     {
       "path": "desktop/README.md",
@@ -75,8 +75,8 @@
     },
     {
       "path": "desktop/build_app.py",
-      "bytes": 4886,
-      "sha256": "cf5cf77e434c795f688796514686234f8b7efa2cfbbe8113e81da4280fe0caf3"
+      "bytes": 5261,
+      "sha256": "a8dbb931ce898e059d48cc5ba4e462556e173519dc6075d6e67d5aac06f64429"
     },
     {
       "path": "desktop/main.swift",
@@ -124,14 +124,19 @@
       "sha256": "5f46585570998a79993fb85b3a8bf9ec6a2b0383ea3c230387846b620f6eb3b5"
     },
     {
+      "path": "guide/calendar.js",
+      "bytes": 4726,
+      "sha256": "641e009f689c3dc60f1587860b47c31fdc49b7499298d9e5e5a212bc5813dafd"
+    },
+    {
       "path": "guide/compass.webp",
       "bytes": 77430,
       "sha256": "01149db6807fa3ab1fbf0678cd9d7e8cb5643d1db4937e03f42f59848525c364"
     },
     {
       "path": "guide/index.html",
-      "bytes": 13272,
-      "sha256": "1a537cba576041b8dfda3d2587856cf6a264ec010dfc8ab1602aa8cef27d1a47"
+      "bytes": 12387,
+      "sha256": "622934cd17562e485a077536ef66cd7cb118a82d63bddad384a421b760dfd93b"
     },
     {
       "path": "index.html",
@@ -150,13 +155,13 @@
     },
     {
       "path": "scripts/provenance.mjs",
-      "bytes": 4653,
-      "sha256": "40a3e071828f694ab137356f113bc8845e550881e3fea4b0f84dd3d721e044f1"
+      "bytes": 4673,
+      "sha256": "f8d20f46117484e008176e40eaa00d86162b703ff79cc5024670e7dc54e05cc8"
     },
     {
       "path": "scripts/test-summary.mjs",
-      "bytes": 4820,
-      "sha256": "c5648b46f2ba3d15fe8804b52d64914c64b11b0b3d1bc4adb6c26ca99d4818d7"
+      "bytes": 5229,
+      "sha256": "ec20e092055b74e329531d3ad1c84659b898b7994bffe6ad94656c7c6aea74a5"
     },
     {
       "path": "scripts/test-theme.mjs",
