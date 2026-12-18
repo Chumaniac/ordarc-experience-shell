@@ -8,7 +8,7 @@
 
 ## 试一次日期推算
 
-选中一个日期，点「设为起点」，再点另一天。页面会显示相隔天数。想知道 30 天后是哪天，也可以直接输入天数，选择「往后」并查看日期。
+选中一个日期，点「设为起点」，再点另一天。页面会显示相隔天数和含首尾的总天数。点「下一段」可以接着看同样长的一段，例如选中周一到周日后直接查看下周。想知道 30 天后是哪天，也可以直接输入天数，选择「往后」并查看日期。
 
 点「导出日历文件」可保存单日或整个区间。导出的 `.ics` 文件包含首尾两天，适合用作全天日程。日期换算支持 1901 至 2100 年，按香港时区计算。两个示例取自[香港天文台年历](https://www.hko.gov.hk/sc/gts/time/conversion.htm)。
 
@@ -94,3 +94,5 @@ import '@ordarc/experience-shell/styles.css'; // 可选
 提交改动前请看[贡献说明](CONTRIBUTING.md)。
 
 代码以 [MIT](LICENSE) 许可发布。MIT 许可只覆盖本仓库的代码，不包括 Ordarc 正式产品、它的计算引擎、上游资料和商标。依赖项各自的许可声明继续有效。
+
+[参与贡献](CONTRIBUTING.md) · [社区准则](CODE_OF_CONDUCT.md) · [安全说明](SECURITY.md) · [私下报告安全问题](https://github.com/Chumaniac/ordarc-experience-shell/security/advisories/new)

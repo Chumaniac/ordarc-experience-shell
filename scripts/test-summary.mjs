@@ -98,3 +98,15 @@ assert.deepEqual(calendarEntry('2024-02-19'),['甲辰','正月初十']);
 assert.match(guide,/chumanic\.com\/library#backup-tools/);
 assert.match(guide,/chumaniac\.github\.io\/shiye-notes/);
 console.log("PASS: calendar examples, neighbouring days and migration links");
+
+const fromParts = parts => Function('formatter', 'return '+script.match(/function calendarEntry[\s\S]*?\n  }/)[0])({
+  resolvedOptions:()=>({calendar:'chinese'}),
+  formatToParts:()=>Object.entries(parts).map(([type,value])=>({type,value}))
+})('2024-02-09');
+assert.deepEqual(fromParts({relatedYear:'2023',month:'腊月',day:'30'}),['癸卯','腊月三十']);
+assert.equal(fromParts({month:'腊月',day:'30'}),null);
+assert.equal(fromParts({relatedYear:'abc',month:'腊月',day:'30'}),null);
+const adjacent = Function('return '+script.match(/function adjacentRange[\s\S]*?\n  }/)[0])();
+assert.deepEqual(adjacent('2024-02-27','2024-02-28',1),['2024-02-29','2024-03-01']);
+assert.deepEqual(adjacent('2024-01-02','2024-01-01',-1),['2023-12-31','2023-12-30']);
+assert.deepEqual(adjacent('2024-03-09','2024-03-11',1),['2024-03-12','2024-03-14']);
