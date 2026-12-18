@@ -1,26 +1,26 @@
 <img src="src/ordarc.svg" width="56" height="56" alt="" />
 
-# [Ordarc · 命盘与研习工作台](https://chumanic.com/)
+# Ordarc · 日历与排盘
 
-排八字、紫微斗数、西洋占星或印度占星命盘，记录问题和解读，整理研习报告。
+查一天对应的农历，算两个日期相隔几天，或把选好的日期存进手机和电脑的日历。
 
-**[打开 chumanic.com](https://chumanic.com/)**　浏览器直接使用，免登录。点「先看示例」查看样例，或点「新建命盘」开始排盘。
+**[打开日历](https://chumaniac.github.io/Chumaniac/ordarc-experience-shell/)** · [下载桌面版](https://github.com/Chumaniac/ordarc-experience-shell/releases/latest) · [去 chumanic.com 排盘](https://chumanic.com/)
 
-[查看公历和农历对照](https://chumaniac.github.io/ordarc-experience-shell/)可在本机换算 1901 至 2100 年的日期。打开即可查看当月，用方向键逐日或逐周移动，点「今天」返回。两个示例取自[香港天文台年历](https://www.hko.gov.hk/sc/gts/time/conversion.htm)，其他日期由浏览器按香港时区换算，结果仅供参考。正式排盘时请使用出生地的当地时间。
+## 试一次日期推算
 
-记录默认保存在本机。换设备或清除网站数据前，请先在[备份与恢复](https://chumanic.com/library#backup-tools)中导出整库资料。只迁移一份命盘时，可在命盘页单独导出。
+选中一个日期，点「设为起点」，再点另一天。页面会显示相隔天数。想知道 30 天后是哪天，也可以直接输入天数，选择「往后」并查看日期。
 
-[下载入口页](https://github.com/Chumaniac/ordarc-experience-shell/releases/latest/download/Ordarc-web-guide.zip) · 在 Windows、Mac 或 Linux 上解压后打开 index.html。展开整月即可逐日查看农历，月末翻页自动落在有效日期。排盘和查看报告需要联网。
+点「导出日历文件」可保存单日或整个区间。导出的 `.ics` 文件包含首尾两天，适合用作全天日程。日期换算支持 1901 至 2100 年，按香港时区计算。两个示例取自[香港天文台年历](https://www.hko.gov.hk/sc/gts/time/conversion.htm)。
 
-[桌面下载](https://github.com/Chumaniac/ordarc-experience-shell/releases/latest)提供本机日历与备份指南。Mac 版以独立窗口打开，Windows 与 Linux 版使用本机浏览器。仅联网打开正式站时才能排盘。
+## 选适合你的入口
 
-旧版个人笔记请用原来的浏览器打开 [拾页 Shiye Notes](https://chumaniac.github.io/shiye-notes/)。
+- **离线查日期**　[下载通用包](https://github.com/Chumaniac/ordarc-experience-shell/releases/latest/download/Ordarc-web-guide.zip)，解压后打开 `index.html`。Mac 桌面版有独立窗口，Windows 和 Linux 版会打开本机浏览器。
+- **建立命盘**　联网打开[正式工作台](https://chumanic.com/)，按出生地的当地时间填写资料。换电脑前，在[备份与恢复](https://chumanic.com/library#backup-tools)导出记录。
+- **找以前的个人笔记**　用写笔记时的浏览器打开[拾页](https://chumaniac.github.io/shiye-notes/)。笔记和命盘使用不同的备份格式。
 
-## 开源界面组件
+## 给开发者
 
-本仓库提供页头、导航、标签页、卡片和页脚。开发者可用附带的文字记录示例预览交互。
-
-[![Ordarc 官网与拾页笔记入口](docs/preview/online.png)](https://chumanic.com/)
+要改日历，请从 [guide/calendar.js](guide/calendar.js) 和 [guide/index.html](guide/index.html) 入手。要复用页头、导航和标签页，请看 [React 组件](src/index.tsx) 和仓库自带的文字记录示例。正式站的排盘引擎、账户和分析服务由正式站单独提供。
 
 ## 在本机运行组件示例
 
