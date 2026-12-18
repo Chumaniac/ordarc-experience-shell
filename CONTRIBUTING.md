@@ -1,14 +1,21 @@
 # 贡献
 
-## 开始之前
+## 先找到要改的页面
 
-需要 Node 20.19 及以上或 22.12 及以上。
+- **日历和日期推算**　改 [guide/calendar.js](guide/calendar.js) 和 [guide/index.html](guide/index.html)。用本机静态服务器打开 `guide/`，跨月选两个日期，交换起止日，再导出一个日程。核对日历里的日期，尤其是跨年和闰日。
+- **React 组件**　公共接口在 [src/index.tsx](src/index.tsx)。运行 `npm run dev` 查看 [demo.tsx](demo.tsx) 里的文字记录示例。用键盘在标签之间切换，确认焦点落在选中的标签上。
+- **Mac 程序**　先看[构建说明](desktop/README.md)。本仓库提供的组件示例与正式网站的排盘、账号服务分开维护。
+
+## 本机检查
+
+开发建议使用和持续集成一致的 Node 24。以下命令在仓库根目录运行。
 
 ```sh
 npm ci
 npm run typecheck
 npm run build
 npm run test:summary
+npm run test:theme
 npm run test:consumer
 ```
 
